@@ -1,0 +1,68 @@
+<div class="page actor-matrix-page">
+  <mat-card class="page-header-card">
+    <h1 class="page-title">Workflow Actor Matrix (Role Access)</h1>
+    <button mat-stroked-button (click)="loadData()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Reload
+    </button>
+  </mat-card>
+
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <mat-card class="table-card" *ngIf="!loading()">
+    <mat-card-content>
+
+      <div class="legend">
+        <span class="legend-item"><span class="box v"></span> = View</span>
+        <span class="legend-item"><span class="box e"></span> = Edit</span>
+        <span class="legend-item"><span class="box s"></span> = Submit</span>
+        <span class="legend-item"><span class="box c"></span> = Calibrate</span>
+      </div>
+
+      <div class="matrix-wrap" [style.--grid-cols]="gridTemplateCols()">
+        <div class="cell head stage-head">Stage \ Role</div>
+        <div class="cell head role-head" *ngFor="let r of roles(); trackBy: trackByRole">
+          {{ r }}
+        </div>
+
+        <ng-container *ngFor="let st of pagedStages(); trackBy: trackByStage">
+
+          <div class="cell stage-cell">
+            <div class="stage-label">
+              <strong>{{ st.label }}</strong>
+              <span class="code">{{ st.stage_code }}</span>
+            </div>
+          </div>
+
+          <div class="cell matrix-cell" *ngFor="let r of roles(); trackBy: trackByRole">
+            <mat-checkbox class="actor-check v" matTooltip="View"
+              [checked]="getPerm(st.stage_code, r, 'view')"
+              (change)="toggle(st.stage_code, r, 'view', $event)">
+            </mat-checkbox>
+            <mat-checkbox class="actor-check e" matTooltip="Edit"
+              [checked]="getPerm(st.stage_code, r, 'edit')"
+              (change)="toggle(st.stage_code, r, 'edit', $event)">
+            </mat-checkbox>
+            <mat-checkbox class="actor-check s" matTooltip="Submit"
+              [checked]="getPerm(st.stage_code, r, 'submit')"
+              (change)="toggle(st.stage_code, r, 'submit', $event)">
+            </mat-checkbox>
+            <mat-checkbox class="actor-check c" matTooltip="Can Calibrate"
+              [checked]="getPerm(st.stage_code, r, 'calibrate')"
+              (change)="toggle(st.stage_code, r, 'calibrate', $event)">
+            </mat-checkbox>
+          </div>
+        </ng-container>
+      </div>
+
+      <mat-paginator
+        [length]="stages().length"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 20, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+
+    </mat-card-content>
+  </mat-card>
+</div>

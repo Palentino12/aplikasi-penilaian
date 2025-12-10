@@ -1,0 +1,164 @@
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="sf-wrap" *ngIf="!loading() && plan() as p; else stateBox">
+  <!-- Header -->
+  <header class="sf-head">
+    <div class="sf-head__title">
+      <h1>Superior+1 Scoring</h1>
+      <div class="sub">
+        <span class="emp">{{ p.employee.name }}</span>
+        <span class="meta">· {{ p.employee.position || '—' }}</span>
+        <span class="meta">· {{ p.employee.department || '—' }}</span>
+      </div>
+    </div>
+
+    <div class="sf-head__meta">
+      <div class="meta">
+        <span class="label">Period</span>
+        <span class="value">{{ p.period.label }}</span>
+      </div>
+      <div class="meta">
+        <span class="label">Mode</span>
+        <span class="value">Scoring (+1)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="sf-grid">
+
+    <!-- LEFT: Aspects -->
+    <section class="sf-aspects">
+      <!-- Loop Aspect Card -->
+      <div class="aspect-card" *ngFor="let aspect of p.aspects">
+        <div class="aspect-head">
+          <h3 class="title">{{ aspect.name }}</h3>
+        </div>
+        <mat-divider></mat-divider>
+
+        <div class="aspect-items">
+          <div class="sf-item" *ngFor="let item of aspect.items">
+            <div class="sf-item__title">
+              <div class="name">{{ item.name }}</div>
+              <span class="weight">{{ item.weight }}%</span>
+            </div>
+
+            <!-- Read Only Section (Employee & Direct) -->
+            <div class="read-only-row">
+              <!-- Employee -->
+              <div class="readonly-box">
+                <div class="box-label">Employee</div>
+                <div class="score-row">
+                  <div class="badge">{{ item.score_self ?? '-' }}</div>
+                  <div class="comment clamp-3">{{ item.comment_self || '—' }}</div>
+                </div>
+              </div>
+
+              <!-- Superior -->
+              <div class="readonly-box">
+                <div class="box-label">Direct Superior</div>
+                <div class="score-row">
+                  <div class="badge badge--blue">{{ item.score_superior ?? '-' }}</div>
+                  <div class="comment clamp-3">{{ item.comment_superior || '—' }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input Section (+1) -->
+            <div class="input-section">
+              <div class="box-label highlight">Your Review (+1)</div>
+              <div class="input-row">
+                <mat-form-field appearance="outline" class="score-field">
+                  <mat-label>Score</mat-label>
+                  <mat-select [(ngModel)]="item.score_superior_plus_1" [disabled]="!access().can_edit" panelClass="score-panel">
+
+                    <mat-select-trigger>
+                      <span class="score-trigger-badge" [attr.data-score]="item.score_superior_plus_1">
+                        {{ item.score_superior_plus_1 }}
+                      </span>
+                    </mat-select-trigger>
+
+                    <mat-option [value]="null">-</mat-option>
+                    <mat-option *ngFor="let s of scoreOptions" [value]="s.val">
+                      <div class="score-option-row">
+                        <div class="score-opt-badge">{{ s.val }}</div>
+                        <div class="score-opt-text">
+                          <div class="score-opt-label">{{ s.label }}</div>
+                          <div class="score-opt-desc">{{ s.desc }}</div>
+                        </div>
+                      </div>
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="comment-field">
+                  <mat-label>Comment</mat-label>
+                  <textarea matInput rows="1"
+                            [(ngModel)]="item.comment_superior_plus_1"
+                            placeholder="Feedback..."></textarea>
+                </mat-form-field>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Sticky Sidebar -->
+    <aside class="sf-side">
+      <mat-card class="sf-overall sticky-card">
+        <h3 class="title">Overall Comment *</h3>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Your Overall Comment</mat-label>
+          <textarea matInput rows="6"
+                    [ngModel]="overallNote()"
+                    (ngModelChange)="overallNote.set($event)"
+                    [disabled]="saving() || !access().can_edit"
+                    placeholder="Summary..."></textarea>
+        </mat-form-field>
+
+        <div class="btns">
+          <button mat-stroked-button (click)="saveDraft()" [disabled]="saving() || !access().can_edit">
+             <mat-icon>save</mat-icon> Draft
+          </button>
+          <button mat-flat-button color="primary" (click)="submit()" [disabled]="saving() || !access().can_submit || !isFormValid()">
+            <mat-icon>check_circle</mat-icon> Submit
+          </button>
+        </div>
+      </mat-card>
+
+      <div class="readonly-overall" *ngIf="p.overall_comment_superior">
+        <div class="label">Direct Superior Comment</div>
+        <div class="text">{{ p.overall_comment_superior }}</div>
+      </div>
+
+      <div class="readonly-overall" *ngIf="p.overall_comment_self">
+        <div class="label">Employee Comment</div>
+        <div class="text">{{ p.overall_comment_self }}</div>
+      </div>
+      <!-- DISCIPLINARY RECORD -->
+      <div class="readonly-overall" *ngIf="p.disciplinary_record as rec" style="border: 1px solid #fca5a5; background: #fff1f2; padding:0; overflow:hidden;">
+        <div style="background: #fecaca; color: #991b1b; padding: 10px 16px; font-weight: 700; font-size:13px; border-bottom: 1px solid #fca5a5;">DISCIPLINARY RECORD</div>
+        <div style="padding: 16px;">
+           <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 13px;">
+            <li style="display: flex; justify-content: space-between;"><span>Absence</span> <strong>{{ rec.absence_days }} days</strong></li>
+            <li style="display: flex; justify-content: space-between;"><span>Sick</span> <strong>{{ rec.sick_days }} days</strong></li>
+            <li style="display: flex; justify-content: space-between;" *ngIf="rec.warning_1"><span style="color:#d97706">Warning 1</span> <strong>Yes</strong></li>
+            <li style="display: flex; justify-content: space-between;" *ngIf="rec.warning_2"><span style="color:#d97706">Warning 2</span> <strong>Yes</strong></li>
+            <li style="display: flex; justify-content: space-between;" *ngIf="rec.warning_3"><span style="color:#d97706">Warning 3</span> <strong>Yes</strong></li>
+            <li style="display: flex; justify-content: space-between;" *ngIf="rec.blockade"><span style="font-weight:700; color:#dc2626;">BLOCKADE</span> <strong style="color:#dc2626">YES</strong></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+<ng-template #stateBox>
+  <div class="state" *ngIf="error(); else loadingBox">{{ error() }}</div>
+</ng-template>
+<ng-template #loadingBox>
+  <div class="state">Loading…</div>
+</ng-template>

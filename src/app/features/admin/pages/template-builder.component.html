@@ -1,0 +1,199 @@
+<mat-toolbar color="primary" class="tb-toolbar">
+  <a class="tb-back" [routerLink]="['/admin/templates']">
+    <mat-icon>arrow_back</mat-icon>
+    <span>Back</span>
+  </a>
+  <span class="tb-title">{{ templateName() || 'Template' }}</span>
+</mat-toolbar>
+
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="tb-container">
+  <!-- LEFT: Aspects -->
+  <mat-card class="tb-aspects">
+    <mat-card-title>Aspects</mat-card-title>
+    <mat-divider></mat-divider>
+
+    <div cdkDropList class="tb-aspect-list" (cdkDropListDropped)="dropAspect($event)">
+      <div
+        class="tb-aspect-item"
+        *ngFor="let a of aspects(); let i = index"
+        cdkDrag
+        [class.active]="currentAspectId() === a.aspect_id"
+        (click)="selectAspect(a)"
+      >
+        <div class="left">
+          <mat-icon class="drag" cdkDragHandle>drag_indicator</mat-icon>
+          <div class="name">{{ a.name }}</div>
+        </div>
+        <div class="right">
+          <span class="weight">{{ a.weight }}%</span>
+
+          <mat-chip-listbox class="chips">
+            <mat-chip *ngIf="a.editable_staff || a.editable_nonstaff" selected>Editable</mat-chip>
+          </mat-chip-listbox>
+
+          <button mat-icon-button (click)="$event.stopPropagation(); beginEditAspect(a)" matTooltip="Edit">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="$event.stopPropagation(); deleteAspect(a)" matTooltip="Delete">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tb-weight-remain">
+      Remaining: <b>{{ remainingAspectWeight() }}%</b>
+    </div>
+  </mat-card>
+
+  <!-- RIGHT: Editor -->
+  <div class="tb-editor">
+
+    <!-- Add Aspect -->
+    <mat-card class="tb-card">
+      <mat-card-title>Add Aspect</mat-card-title>
+      <mat-card-content>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput [(ngModel)]="newAspect.name" placeholder="Aspect name" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Weight (%)</mat-label>
+            <input matInput type="number" min="0" max="100" [(ngModel)]="newAspect.weight" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Order</mat-label>
+            <input matInput type="number" min="1" [(ngModel)]="newAspect.order_index" />
+          </mat-form-field>
+        </div>
+
+        <div class="flag-row">
+          <mat-checkbox [(ngModel)]="newAspect.editable">
+            Editable by {{ isStaffTpl() ? 'Staff' : 'Nonstaff' }}
+          </mat-checkbox>
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" (click)="addAspect()" [disabled]="!newAspect.name">
+          Add
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Edit Aspect -->
+    <mat-card class="tb-card" *ngIf="editingAspectId() as eid">
+      <mat-card-title>Edit Aspect</mat-card-title>
+      <mat-card-content>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput [(ngModel)]="editAspect().name" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Weight (%)</mat-label>
+            <input matInput type="number" min="0" max="100" [(ngModel)]="editAspect().weight" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Order</mat-label>
+            <input matInput type="number" min="1" [(ngModel)]="editAspect().order_index" />
+          </mat-form-field>
+        </div>
+
+        <div class="flag-row">
+          <mat-checkbox [(ngModel)]="editAspect().editable">
+            Editable by {{ isStaffTpl() ? 'Staff' : 'Nonstaff' }}
+          </mat-checkbox>
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-button (click)="cancelEditAspect()">Cancel</button>
+        <button mat-raised-button color="primary" (click)="saveAspect()">Save</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Sub-aspects -->
+    <mat-card class="tb-card" *ngIf="currentAspect() as ca">
+      <mat-card-title>Sub-aspects of <b>{{ ca.name }}</b></mat-card-title>
+      <mat-card-content>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput [(ngModel)]="newSub.name" placeholder="Sub-aspect name" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Weight (%)</mat-label>
+            <input matInput type="number" min="0" max="100" [(ngModel)]="newSub.weight" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Order</mat-label>
+            <input matInput type="number" min="1" [(ngModel)]="newSub.order_index" />
+          </mat-form-field>
+        </div>
+
+        <div class="sub-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="addSub()"
+            [disabled]="!canAddSubBtn">
+            Add Sub-aspect
+          </button>
+          <span class="spacer"></span>
+          Remaining: <b>{{ remainingSubWeight() }}%</b> of <b>{{ currentAspect()?.weight }}%</b>
+        </div>
+
+        <div class="tb-sub-list" cdkDropList (cdkDropListDropped)="dropSub($event)">
+          <div class="tb-sub-item" *ngFor="let s of subs(); let i = index" cdkDrag>
+            <div class="left">
+              <mat-icon class="drag" cdkDragHandle>drag_indicator</mat-icon>
+              <div class="name">{{ s.name }}</div>
+            </div>
+            <div class="right">
+              <span class="weight">{{ s.weight }}%</span>
+              <button mat-icon-button (click)="beginEditSub(s)" matTooltip="Edit">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteSub(s)" matTooltip="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline edit sub -->
+        <div class="edit-sub" *ngIf="editingSubId() as sid">
+          <mat-divider></mat-divider>
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>Name</mat-label>
+              <input matInput [(ngModel)]="editSub().name" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Weight (%)</mat-label>
+              <input matInput type="number" min="0" max="100" [(ngModel)]="editSub().weight" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Order</mat-label>
+              <input matInput type="number" min="1" [(ngModel)]="editSub().order_index" />
+            </mat-form-field>
+          </div>
+          <div class="actions">
+            <button mat-button (click)="cancelEditSub()">Cancel</button>
+            <button mat-raised-button color="primary" (click)="saveSub()">Save</button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="error" *ngIf="error()">{{ error() }}</div>
+  </div>
+</div>

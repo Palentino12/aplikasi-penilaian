@@ -1,0 +1,98 @@
+<div class="page admin-templates-page">
+  <mat-card class="page-header-card">
+    <h1 class="page-title">Templates</h1>
+  </mat-card>
+
+  <mat-card class="toolbar-card">
+    <div class="toolbar-controls multi-row">
+      <div class="toolbar-row create-row">
+        <mat-form-field appearance="outline" class="template-name-input grow">
+          <mat-label>Template name</mat-label>
+          <input matInput [value]="newName()" (input)="onNewNameInput($event)" placeholder="Write name…" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="audience-select shrink">
+          <mat-label>Audience</mat-label>
+          <mat-select [value]="newAudience()" (selectionChange)="onNewAudienceChange($event.value)">
+            <mat-option value="staff">Staff</mat-option>
+            <mat-option value="nonstaff">Nonstaff</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-raised-button color="primary" (click)="create()" [disabled]="!canCreate() || loading()" class="shrink">
+          <mat-icon>add</mat-icon>
+          Create
+        </button>
+      </div>
+
+      <div class="toolbar-row filter-row">
+        <mat-form-field appearance="outline" class="audience-select shrink">
+          <mat-label>Filter audience</mat-label>
+          <mat-select [value]="audienceFilter()" (selectionChange)="onFilterAudienceChange($event.value)">
+            <mat-option value="">All</mat-option>
+            <mat-option value="staff">Staff</mat-option>
+            <mat-option value="nonstaff">Nonstaff</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="search-input grow">
+          <mat-label>Search</mat-label>
+          <input matInput [value]="q()" (input)="onQInput($event)" placeholder="Search name/creator/editor…" />
+        </mat-form-field>
+        <button mat-stroked-button (click)="load()" [disabled]="loading()" class="shrink">
+          <mat-icon>refresh</mat-icon> Reload
+        </button>
+      </div>
+    </div>
+  </mat-card>
+
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <div class="error error-box" *ngIf="error()">
+    {{ error() }}
+  </div>
+
+  <div class="table-wrap mat-elevation-z4" *ngIf="!loading()">
+    <table class="simple-table" *ngIf="filteredRows().length; else empty">
+       <thead>
+        <tr>
+          <th>Name</th>
+          <th>Audience</th>
+          <th>Created by</th>
+          <th>Edited by</th>
+          <th class="col-actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of filteredRows(); trackBy: trackByTemplate">
+          <td class="strong">{{ t.name }}</td>
+          <td>
+            <span class="pill" [class.pill-staff]="t.audience==='staff'" [class.pill-nonstaff]="t.audience==='nonstaff'">
+              {{ t.audience | titlecase }}
+            </span>
+          </td>
+          <td>{{ t.created_by_name || '—' }}</td>
+          <td>{{ t.edited_by_name || '—' }}</td>
+          <td class="col-actions">
+            <a mat-icon-button [routerLink]="['/admin/templates', t.template_id, 'build']" matTooltip="Build">
+              <mat-icon>build</mat-icon>
+            </a>
+            <button mat-icon-button (click)="rename(t)" matTooltip="Rename">
+              <mat-icon>drive_file_rename_outline</mat-icon>
+            </button>
+            <button mat-icon-button (click)="duplicate(t)" matTooltip="Duplicate">
+              <mat-icon>content_copy</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="remove(t)" matTooltip="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+            <button mat-icon-button (click)="toggleActive(t)"
+                    [matTooltip]="(t.is_active ?? true) ? 'Archive' : 'Unarchive'">
+              <mat-icon>{{ (t.is_active ?? true) ? 'archive' : 'unarchive' }}</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #empty>
+      <div class="empty">No templates.</div>
+    </ng-template>
+  </div>
+</div>

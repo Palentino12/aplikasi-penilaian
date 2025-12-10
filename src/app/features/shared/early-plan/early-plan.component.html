@@ -1,0 +1,80 @@
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="wrap">
+  <mat-card class="title">
+    <h2>MY APPRAISAL</h2>
+  </mat-card>
+
+  <mat-card class="feedback-card" *ngIf="reviewNote()">
+      <mat-card-title>
+          <mat-icon>feedback</mat-icon>
+          Feedback from Reviewer
+      </mat-card-title>
+      <mat-card-content>
+          <p>{{ reviewNote() }}</p>
+      </mat-card-content>
+  </mat-card>
+  <ng-container *ngIf="!error(); else errTpl">
+    </ng-container>
+
+  <ng-template #errTpl>
+    <mat-card class="error">{{ error() }}</mat-card>
+  </ng-template>
+
+  <ng-container *ngIf="!error(); else errTpl">
+    <mat-card class="aspect" *ngFor="let a of aspects()">
+      <div class="ap-header">
+        <div class="ap-title">
+          <b>{{ a.name }}</b>
+          <span class="ap-badge" *ngIf="isEditableAspect(a)">
+            Target {{ capOf(a) }}% • Sisa {{ remainingOf(a) }}%
+          </span>
+        </div>
+
+        <button mat-stroked-button color="primary"
+                (click)="onAdd(a)"
+                [disabled]="isLocked() || remainingOf(a) <= 0">
+          <mat-icon>add</mat-icon> New Sub Aspect
+        </button>
+      </div>
+
+      <div class="list">
+        <div class="row head">
+          <div class="col name">Sub Aspect Name</div>
+          <div class="col desc">Description</div>
+          <div class="col w">Weight</div>
+          <div class="col act">Action</div>
+        </div>
+
+        <div class="row" *ngFor="let it of a.items">
+          <div class="col name">{{ it.name }}</div>
+          <div class="col desc">{{ it.description || '—' }}</div>
+          <div class="col w">{{ it.weight }}%</div>
+          <div class="col act">
+            <button mat-icon-button (click)="onEdit(a, it)" [disabled]="isLocked()" matTooltip="Edit item">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="onDelete(a, it)" [disabled]="isLocked()" matTooltip="Delete item">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="empty" *ngIf="!(a.items && a.items.length)">No sub-aspects yet.</div>
+      </div>
+
+      <div class="foot-note" *ngIf="a.custom_item_weight">
+        Each added item uses fixed weight: <b>{{ a.custom_item_weight }}%</b>
+      </div>
+    </mat-card>
+
+    <div class="actions" *ngIf="(stage() === 'plan_draft' || reviewNote()) && access().can_submit">
+      <button mat-stroked-button (click)="onSaveDraft()">Save Draft</button>
+      <button mat-raised-button color="primary" (click)="onSubmit()">Submit</button>
+    </div>
+    </ng-container>
+
+  <ng-template #errTpl>
+    <mat-card class="error">{{ error() }}</mat-card>
+  </ng-template>
+</div>

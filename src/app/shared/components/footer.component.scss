@@ -1,0 +1,8 @@
+.footer{
+  position:relative; z-index:10;
+  height:44px; border-top:1px solid #e5e7eb;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px;           /* sejajar container */
+  background:#fff; color:#6b7280;
+}
+.muted{font-size:12px}

@@ -1,0 +1,54 @@
+:host{display:block}
+
+/* sidebar menempel kiri, tingginya pas viewport, padding tidak membuat overflow */
+.sidebar{
+  position:sticky; top:0; left:0; height:100dvh; box-sizing:border-box;
+  z-index:60;
+  width:100%;
+  background:#0f172a; color:#e2e8f0;
+  display:flex; flex-direction:column; gap:10px; padding:12px;
+  transition: padding .2s ease;
+}
+
+/* area brand */
+.brand{ display:flex; align-items:center; gap:10px; padding:8px 6px; }
+.brand-logo{ font-size:18px }
+.brand-text{ font-weight:700; letter-spacing:.3px }
+
+/* tombol collapse di ujung kanan brand */
+.collapse-btn{
+  margin-left:auto; line-height:1;
+  border:none; background:#1e293b; color:#e2e8f0;
+  border-radius:10px; padding:6px 8px; cursor:pointer;
+}
+
+/* pemisah bawah brand */
+.brand-divider{ height:1px; background:#1e293b; margin:4px 0 8px; }
+
+/* daftar menu */
+.menu{ display:flex; flex-direction:column; gap:6px; flex:1; overflow:auto; }
+.menu-item{
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:10px; color:#e2e8f0; text-decoration:none;
+  transition: background .15s ease;
+}
+.menu-item:hover{ background:#1e293b }
+.menu-item.active{ background:#334155 }
+
+.icon{ width:18px; text-align:center; opacity:.9 }
+.text{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+/* collapsed: padding lebih ketat supaya mirip “rail” */
+.sidebar.collapsed{ padding:12px 8px }
+.sidebar.collapsed .brand{ gap:8px; padding:8px 4px }
+.sidebar.collapsed .collapse-btn{ padding:6px }
+
+.menu-group { margin-bottom: .25rem; }
+.menu-parent {
+  width: 100%;
+  display: flex; align-items: center; gap: .5rem;
+  background: transparent; border: 0; color: inherit; padding: .5rem .75rem;
+  cursor: pointer;
+}
+.menu-children .child { padding-left: 2rem; }
+.chev { margin-left: auto; opacity: .7; }

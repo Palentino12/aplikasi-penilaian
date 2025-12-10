@@ -1,0 +1,120 @@
+/* ========== WRAPPER ========== */
+.ma-container {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: clamp(12px, 2vw, 20px);
+}
+
+/* Judul */
+.headline h2 {
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+/* ========== KARTU PERIODE ========== */
+.stage {
+  padding: 10px 18px;
+  margin-bottom: 6px;
+}
+
+.stage .stage-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;        /* teks+button | ring+period */
+  align-items: center;
+  gap: clamp(10px, 2vw, 16px);
+  min-height: 72px;
+}
+
+/* Kiri */
+.stage .left { display: grid; align-content: center; gap: 6px; }
+.stage .left button[mat-stroked-button] {
+  width: auto;
+  white-space: nowrap;
+  padding-inline: 14px;
+  font-weight: 700;
+}
+
+/* Kanan */
+.stage .right { display: grid; grid-auto-flow: column; align-items: center; gap: 12px; }
+.stage .right .ring {
+  width: 48px; height: 48px; border-radius: 50%;
+  box-shadow: inset 0 0 0 6px #e5e7eb, inset 0 0 0 6px var(--mat-primary, #4f46e5);
+  position: relative; isolation: isolate;
+}
+.stage .right .period { display: grid; gap: 2px; line-height: 1.1; }
+.stage .right .period .label { font-size: 11px; color: #64748b; }
+
+/* Responsif */
+@media (max-width: 560px) {
+  .stage .stage-grid { grid-template-columns: 1fr auto; }
+  .stage .right .ring { width: 40px; height: 40px; }
+  .stage .left button[mat-stroked-button] { padding-inline: 10px; font-size: 13px; }
+}
+
+/* ========== TIMELINE ========== */
+.timeline { padding: 14px 18px; }
+.timeline .tl-title { font-weight: 700; margin-bottom: 8px; }
+.timeline .tl-bar { position: relative; height: 44px; }
+
+/* Variabel ukuran */
+.timeline { --line-h: 6px; --dot-size: 20px; /* 14px + (3px border x 2) */ }
+
+/* Garis (di belakang titik) dan tepat di tengah kontainer bar */
+.timeline .line {
+  position: absolute; left: 0; right: 0;
+  top: 50%; transform: translateY(-50%);
+  height: var(--line-h);
+  border-radius: 999px;
+  background: #e5e7eb;
+  z-index: 0;
+}
+
+/* Node/titik di atas garis dan pusatkan ke garis */
+.timeline .tl-node{
+  position:absolute; z-index:1; pointer-events:none;
+  top:50%; transform:translate(-50%,-50%);
+  width:var(--dot-size); height:var(--dot-size);
+}
+
+/* Dot benar-benar dipusatkan di dalam node */
+.timeline .tl-node .dot{
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:14px; height:14px; border-radius:50%;
+  background:#fff; border:3px solid #4f46e5;
+  box-shadow:0 2px 6px rgba(79,70,229,.25);
+}
+
+.timeline .tl-node.success .dot{
+  border-color:#16a34a;
+  box-shadow:0 2px 6px rgba(22,163,74,.25);
+}
+
+/* Label diletakkan di luar node (di bawah dot) */
+.timeline .tl-node .label{
+  position:absolute; left:50%;
+  top:calc(100% + 6px);            /* 6px jarak bawah dot */
+  transform:translateX(-50%);
+  font-size:11px; color:#64748b; white-space:nowrap;
+}
+
+/* Responsif – tetap center, rapatkan sedikit */
+@media (max-width: 560px) {
+  .timeline .tl-bar { height: 52px; }
+  .timeline .tl-node .label { top: calc(var(--dot-size) / 2 + 4px); font-size: 10px; }
+}
+
+/* ========== KOSMETIK TAMBAHAN OPSIONAL ========== */
+mat-card.headline {
+  background: #fff;
+  border: 1px solid rgba(15,23,42,.08);
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+.stage, .timeline {
+  background: #fff;
+  border: 1px solid rgba(15,23,42,.08);
+  border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(15,23,42,.04), 0 2px 6px rgba(15,23,42,.06);
+}

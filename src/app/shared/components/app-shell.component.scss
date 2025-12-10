@@ -1,0 +1,21 @@
+/* kolom kiri mengikuti variabel, berubah saat collapse */
+.layout{
+  --side-w:240px;
+  --nav-h:56px;
+  display:grid; grid-template-columns:var(--side-w) 1fr;
+  min-height:100dvh; background:#f8fafc;
+}
+.layout.is-collapsed{ --side-w:68px; }
+
+.main{display:flex;flex-direction:column;min-width:0}
+.content{padding:16px;flex:1;min-height:0}
+.container{max-width:1200px;margin:0 auto}
+
+.backdrop{display:none}
+
+@media (max-width:1024px){
+  .layout{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(0);transition:transform .2s}
+  .side.hidden{transform:translateX(-100%)}
+  .backdrop{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35)}
+}

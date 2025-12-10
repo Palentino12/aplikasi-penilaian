@@ -1,0 +1,34 @@
+<aside class="sidebar" [class.collapsed]="collapsed" [class.hidden]="hidden">
+  <div class="brand" [title]="appTitle">
+    <span class="brand-logo">📊</span>
+    <span class="brand-text" *ngIf="!collapsed">{{ appTitle }}</span>
+    <button class="collapse-btn" type="button" (click)="toggleCollapse()">
+      {{ collapsed ? '»' : '«' }}
+    </button>
+  </div>
+
+  <div class="brand-divider"></div>
+
+  <nav class="menu">
+    <ng-container *ngFor="let group of visibleMenus()">
+      <button class="menu-parent" type="button" (click)="toggleGroup(group.name)">
+        <span class="icon">▸</span>
+        <span class="text" *ngIf="!collapsed">{{ group.name }}</span>
+        <span class="chev" *ngIf="!collapsed">{{ isOpen(group.name) ? '▾' : '▸' }}</span>
+      </button>
+
+      <div class="menu-children" *ngIf="isOpen(group.name) && !collapsed">
+        <a
+          class="menu-item child"
+          *ngFor="let item of group.items"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [title]="item.label">
+          <span class="icon">•</span>
+          <span class="text">{{ item.label }}</span>
+        </a>
+      </div>
+    </ng-container>
+  </nav>
+</aside>

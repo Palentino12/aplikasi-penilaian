@@ -1,0 +1,32 @@
+<div class="dashboard-container">
+
+  <header class="dash-header">
+    <div>
+      <h1 class="greeting">Welcome, {{ userName() }}! 👋</h1>
+      <p class="subtitle">Here is an overview of your account status.</p>
+    </div>
+  </header>
+
+  <mat-card class="info-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar color="primary">account_circle</mat-icon>
+      <mat-card-title>Your Active Roles</mat-card-title>
+      <mat-card-subtitle>Access levels currently assigned to you</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="roles-container">
+        <div class="role-badge" *ngFor="let role of roles()">
+          <mat-icon class="badge-icon">verified_user</mat-icon>
+          <span>{{ getRoleLabel(role) }}</span>
+        </div>
+
+        <div class="visitor-alert" *ngIf="isVisitor()">
+          <mat-icon>info</mat-icon>
+          <span>You are currently logged in as a <b>Visitor</b>. Please wait for an administrator to assign your official roles.</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+</div>

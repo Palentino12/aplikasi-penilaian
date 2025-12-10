@@ -1,0 +1,165 @@
+:host { display: block; background-color: #f8fafc; min-height: 100vh; }
+
+.review-wrap { padding: 24px; max-width: 1600px; margin: 0 auto; }
+
+/* Header Styling */
+.view-head {
+  background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  .left {
+    .title-row { display: flex; align-items: center; gap: 12px; h1 { margin:0; font-size: 20px; font-weight: 700; color: #1e293b;} }
+    .sub { color: #64748b; font-size: 14px; margin-top: 4px; margin-left: 52px;}
+  }
+  .right {
+    display: flex; gap: 24px;
+    .meta-box {
+      text-align: right;
+      label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+      .val { font-weight: 600; color: #0f172a; font-size: 16px; }
+      .val.score { font-size: 24px; color: #2563eb; line-height: 1; }
+    }
+  }
+}
+
+/* Main Layout Grid */
+.review-grid {
+  display: grid; gap: 24px; grid-template-columns: 1fr;
+  @media (min-width: 1200px) { grid-template-columns: 1fr 400px; }
+}
+
+/* Masonry Layout for Aspects */
+.review-viewer {
+  column-count: 1; column-gap: 24px;
+  @media (min-width: 900px) { column-count: 2; }
+}
+
+/* Aspect Card */
+.view-aspect {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 24px;
+  break-inside: avoid; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+
+  .view-aspect__head {
+    padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between;
+    h3 { margin: 0; font-size: 16px; font-weight: 700; color: #334155; }
+    .weight-label { font-size: 12px; color: #94a3b8; font-weight: 600; }
+  }
+  .view-items { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+}
+
+/* Item Styling */
+.view-item {
+  padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;
+  &:last-child { border-bottom: none; padding-bottom: 0; }
+
+  /* Item Header */
+  .item-title-row {
+    display: flex; justify-content: space-between; margin-bottom: 8px;
+    .item-title { font-weight: 600; color: #0f172a; font-size: 14px; }
+    .item-weight { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-left: 8px; }
+  }
+  .item-desc { font-size: 13px; color: #64748b; margin-bottom: 16px; font-style: italic; }
+
+  /* --- SCORE CARDS (SIDE BY SIDE) --- */
+  .scores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Dua kolom: Self & Superior */
+    gap: 16px;
+    margin-bottom: 16px;
+
+    .score-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+
+      /* Grid dalam Score Box agar Score & Comment sejajar */
+      display: grid;
+      grid-template-columns: auto 1fr; /* Kolom 1: Score, Kolom 2: Comment */
+      grid-template-rows: auto 1fr;    /* Baris 1: Label, Baris 2: Konten */
+      column-gap: 12px;
+      row-gap: 8px;
+
+      /* Label (Employee/Superior) di atas spanning 2 kolom */
+      .label {
+        grid-column: 1 / -1;
+        font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;
+      }
+
+      /* Kotak Nilai */
+      .val {
+        width: 40px; height: 40px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: #1e293b; font-size: 15px;
+        border: 1px solid #e2e8f0;
+      }
+
+      /* Teks Komentar */
+      .comment {
+        align-self: center; /* Vertikal center */
+        font-size: 13px; color: #334155; line-height: 1.4;
+        word-break: break-word;
+      }
+    }
+
+    /* Mobile: Stack ke bawah jika layar kecil */
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* --- EDITABLE ROW (+1) --- */
+  .editable-row {
+    border-top: 1px dashed #e2e8f0; padding-top: 12px; margin-top: 8px;
+
+    .label {
+      font-size: 11px; font-weight: 700; color: #0f766e; text-transform: uppercase; margin-bottom: 8px;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 80px 1fr; /* Score field kecil, Comment lebar */
+      gap: 12px;
+    }
+
+    .score-field ::ng-deep input { text-align: center; font-weight: 700; }
+  }
+}
+
+/* Sticky Sidebar */
+.review-side {
+  display: flex; flex-direction: column; gap: 24px;
+  @media (min-width: 1200px) { position: sticky; top: 24px; }
+}
+
+.review-decision {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;
+  .title { font-size: 15px; font-weight: 700; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin: 0 0 16px 0; }
+  .w-full { width: 100%; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+}
+
+.view-overall {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;
+  .title { background: #f8fafc; padding: 10px 16px; font-size: 12px; font-weight: 700; color: #475569; border-bottom: 1px solid #f1f5f9; text-transform: uppercase;}
+  .text { padding: 16px; font-size: 13px; line-height: 1.5; color: #334155; white-space: pre-wrap; }
+}
+
+.state { padding: 40px; text-align: center; color: #64748b; }
+
+/* Tweaks untuk Dropdown Skor Multiline */
+.mat-mdc-option.score-option {
+  height: auto !important;
+  min-height: 64px !important;
+  line-height: normal !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+
+  .mdc-list-item__primary-text {
+    white-space: normal !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}

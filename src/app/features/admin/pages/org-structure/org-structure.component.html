@@ -1,0 +1,196 @@
+<div class="page org-structure-page">
+  <mat-card class="page-header-card">
+    <h1 class="page-title">Organizational Structure</h1>
+  </mat-card>
+
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <mat-tab-group animationDuration="0ms">
+
+    <!-- TAB 1: MANAGE UNITS -->
+    <mat-tab label="Manage Units">
+      <div class="tab-content">
+
+        <!-- Card 1: Create/Edit Form -->
+        <mat-card class="form-card">
+          <mat-card-title>{{ editUnit().unit_id ? 'Edit Unit' : 'Create New Unit' }}</mat-card-title>
+          <mat-card-content class="form-grid-create">
+            <mat-form-field appearance="outline">
+              <mat-label>Unit Name *</mat-label>
+              <input matInput [(ngModel)]="editUnit().name" required />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Unit Type *</mat-label>
+              <mat-select [(ngModel)]="editUnit().unit_type" required>
+                <mat-option *ngFor="let type of unitTypes" [value]="type">{{ type }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Parent Unit</mat-label>
+              <mat-select [(ngModel)]="editUnit().parent_unit_id">
+                <mat-option [value]="null">— None (Root) —</mat-option>
+                <mat-option *ngFor="let u of units()" [value]="u.unit_id" [disabled]="u.unit_id === editUnit().unit_id">
+                  {{ u.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-stroked-button (click)="clearUnitForm()" *ngIf="editUnit().unit_id">Cancel</button>
+            <button mat-flat-button color="primary" (click)="saveUnit()" [disabled]="!editUnit().name || !editUnit().unit_type">
+              <mat-icon>{{ editUnit().unit_id ? 'save' : 'add' }}</mat-icon>
+              {{ editUnit().unit_id ? 'Update Unit' : 'Add Unit' }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- Card 2: Table with Toolbar -->
+        <mat-card class="table-card-wrapper">
+          <!-- Toolbar Filter -->
+          <div class="toolbar-controls">
+            <mat-form-field appearance="outline" class="filter-field grow">
+              <mat-label>Filter by Type</mat-label>
+              <mat-select [(ngModel)]="unitTypeFilter">
+                <mat-option value="">All Types</mat-option>
+                <mat-option *ngFor="let type of unitTypes" [value]="type">{{ type }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <!-- Spacer or Search could go here -->
+          </div>
+
+          <div class="table-wrap">
+            <table mat-table [dataSource]="dataSourceUnits" matSort #sortUnits="matSort">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
+                <td mat-cell *matCellDef="let u"> <strong>{{ u.name }}</strong> </td>
+              </ng-container>
+              <ng-container matColumnDef="unit_type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Type </th>
+                <td mat-cell *matCellDef="let u"> {{ u.unit_type }} </td>
+              </ng-container>
+              <ng-container matColumnDef="parent">
+                <th mat-header-cell *matHeaderCellDef> Parent Unit </th>
+                <td mat-cell *matCellDef="let u"> {{ unitMap().get(u.parent_unit_id!) || '—' }} </td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let u" class="actions-cell">
+                  <button mat-icon-button color="primary" (click)="editUnitForm(u)"><mat-icon>edit</mat-icon></button>
+                  <button mat-icon-button color="warn" (click)="deleteUnit(u)"><mat-icon>delete</mat-icon></button>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="unitCols"></tr>
+              <tr mat-row *matRowDef="let row; columns: unitCols;"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell empty-state" [attr.colspan]="unitCols.length">No units found.</td>
+              </tr>
+            </table>
+          </div>
+        </mat-card>
+        <mat-paginator #paginatorUnits [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+      </div>
+    </mat-tab>
+
+    <!-- TAB 2: ASSIGN MANAGERS -->
+    <mat-tab label="Assign Managers">
+      <div class="tab-content">
+
+        <!-- Card 1: Assign Form -->
+        <mat-card class="form-card">
+          <mat-card-title>Assign Manager</mat-card-title>
+          <mat-card-content class="form-grid-assign">
+            <mat-form-field appearance="outline">
+              <mat-label>Unit *</mat-label>
+              <mat-select
+                [ngModel]="editManager().unit_id"
+                (selectionChange)="onPickAssignUnit($event.value)"
+                required>
+                <mat-option class="search-option-container">
+                </mat-option>
+                <mat-option *ngFor="let u of units()" [value]="u.unit_id">
+                  {{ u.name }} ({{ u.unit_type }})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>User (Manager) *</mat-label>
+              <mat-select
+                [ngModel]="editManager().employee_id"
+                (selectionChange)="onPickManager($event.value)"
+                [disabled]="!selectedUnitType()"
+                required>
+
+                <mat-option class="search-option-container">
+                  <input
+                    matInput
+                    class="select-search-input"
+                    placeholder="Search manager..."
+                    [ngModel]="managerSearch()"
+                    (ngModelChange)="managerSearch.set($event)"
+                    (keydown)="$event.stopPropagation()"
+                    (click)="$event.stopPropagation(); $event.preventDefault()"
+                    [ngModelOptions]="{standalone: true}"/>
+                </mat-option>
+
+                <mat-option *ngFor="let user of managerCandidates()" [value]="user.employee_id">
+                  {{ user.name }} ({{ user.email }})
+                </mat-option>
+
+                <mat-option *ngIf="!managerCandidates().length" disabled>No eligible managers found.</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Management Role</mat-label>
+              <input
+                matInput
+                [ngModel]="editManager().management_role"
+                (ngModelChange)="onChangeMgmtRole($event)"
+                placeholder="e.g. DEPT_HEAD"/>
+            </mat-form-field>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-stroked-button (click)="clearManagerForm()">Clear</button>
+            <button mat-flat-button color="primary" (click)="saveManager()" [disabled]="!editManager().unit_id || !editManager().employee_id">
+              <mat-icon>person_add</mat-icon> Assign
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- Card 2: Table with Toolbar -->
+        <mat-card class="table-card-wrapper">
+
+          <div class="table-wrap">
+           <table mat-table [dataSource]="dataSourceManagers" matSort #sortManagers="matSort">
+              <ng-container matColumnDef="unit_name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Unit </th>
+                <td mat-cell *matCellDef="let m"> <strong>{{ m.unit_name }}</strong> </td>
+              </ng-container>
+              <ng-container matColumnDef="employee_name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Manager </th>
+                <td mat-cell *matCellDef="let m"> {{ m.employee_name }} </td>
+              </ng-container>
+              <ng-container matColumnDef="management_role">
+                <th mat-header-cell *matHeaderCellDef> Role Label </th>
+                <td mat-cell *matCellDef="let m"> {{ m.management_role || '—' }} </td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let m" class="actions-cell">
+                  <button mat-icon-button color="warn" (click)="deleteManager(m)"><mat-icon>delete</mat-icon></button>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="managerCols"></tr>
+              <tr mat-row *matRowDef="let row; columns: managerCols;"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell empty-state" [attr.colspan]="managerCols.length">No assignments found.</td>
+              </tr>
+            </table>
+          </div>
+        </mat-card>
+        <mat-paginator #paginatorManagers [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

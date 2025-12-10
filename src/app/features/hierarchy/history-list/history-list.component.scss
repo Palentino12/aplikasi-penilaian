@@ -1,0 +1,32 @@
+// Pinjam gaya dari halaman riwayat (history)
+:host { display: block; }
+.page { padding: 16px; display: flex; flex-direction: column; gap: 16px; max-width: 1200px; margin: 0 auto; }
+.page-header-card { padding: 12px 16px; }
+.page-title { margin: 0; font-size: 20px; font-weight: 700; }
+.toolbar-card { padding: 12px 16px; }
+.toolbar-controls {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  .search-field.grow { flex: 1 1 300px; }
+  .filter-field.shrink { min-width: 150px; }
+  button.shrink { margin-left: auto; }
+}
+.error-box { padding: 16px; background-color: #ffebee; color: #c62828; border: 1px solid #ef9a9a; border-radius: 8px; }
+.table-container { border-radius: 8px; overflow-x: auto; border: 1px solid rgba(0,0,0,0.08); }
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #fff;
+}
+table[mat-table] {
+  width: 100%;
+  min-width: 800px;
+}
+.actions-cell { text-align: right; white-space: nowrap; }
+.empty-state { padding: 48px; text-align: center; color: rgba(0,0,0,.6); }
+.employee-cell {
+  .name { font-weight: 600; }
+  .position { font-size: 12px; color: rgba(0,0,0,.6); }
+}

@@ -1,0 +1,181 @@
+<mat-toolbar color="primary" class="ap-toolbar">
+  <span>Periods</span>
+  <span class="spacer"></span>
+
+  <button mat-stroked-button (click)="reloadAll()">
+    <mat-icon>refresh</mat-icon>
+    Reload
+  </button>
+</mat-toolbar>
+
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="ap-container">
+  <!-- YEAR TEMPLATES -->
+  <mat-card class="ap-card">
+    <mat-card-title>Year Templates (applied once per year)</mat-card-title>
+    <mat-card-content>
+      <div class="grid">
+        <mat-form-field appearance="outline" class="year-field">
+          <mat-label>Year</mat-label>
+          <mat-select [ngModel]="year()" (ngModelChange)="onChangeYear($event)">
+            <mat-option *ngFor="let y of years()" [value]="y">{{ y }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Staff template</mat-label>
+          <mat-select
+            [ngModel]="staffTemplateId()"
+            (ngModelChange)="staffTemplateId.set($event)"
+          >
+            <mat-option [value]="null">— None —</mat-option>
+            <mat-option *ngFor="let t of staffTemplates()" [value]="t.template_id">
+              {{ t.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nonstaff template</mat-label>
+          <mat-select
+            [ngModel]="nonstaffTemplateId()"
+            (ngModelChange)="nonstaffTemplateId.set($event)"
+          >
+            <mat-option [value]="null">— None —</mat-option>
+            <mat-option *ngFor="let t of nonstaffTemplates()" [value]="t.template_id">
+              {{ t.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="hint">
+        “Early Plan” hanya muncul untuk audiens jika template-nya punya target yang <i>editable</i> untuk audiens tersebut.
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions align="end" class="year-actions">
+      <button mat-stroked-button [disabled]="hasOpenOrActive()"
+              matTooltip="Edit lagi (disabled bila ada period open/active)">
+        <mat-icon>edit</mat-icon>
+        Edit templates
+      </button>
+
+      <button mat-raised-button color="primary"
+              (click)="saveYearTemplates()"
+              [disabled]="!canSaveTemplates()"
+              matTooltip="Simpan sekali per tahun; terkunci bila ada period open/active">
+        Save Templates
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- ADD PERIOD -->
+  <mat-card class="ap-card">
+    <mat-card-title>Add Period</mat-card-title>
+    <mat-card-content>
+      <div class="grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Period name</mat-label>
+          <input matInput placeholder="e.g. Early Year, Mid, End" [(ngModel)]="newPeriodName" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Start date (optional)</mat-label>
+          <input matInput [matDatepicker]="dpStart"
+                 [ngModel]="newPeriodStart() ? (newPeriodStart() | date:'yyyy-MM-dd') : null"
+                 (dateChange)="onStartDateChange($event.value)" />
+          <mat-datepicker-toggle matSuffix [for]="dpStart"></mat-datepicker-toggle>
+          <mat-datepicker #dpStart></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>End date (optional)</mat-label>
+          <input matInput [matDatepicker]="dpEnd"
+                 [ngModel]="newPeriodEnd() ? (newPeriodEnd() | date:'yyyy-MM-dd') : null"
+                 (dateChange)="onEndDateChange($event.value)" />
+          <mat-datepicker-toggle matSuffix [for]="dpEnd"></mat-datepicker-toggle>
+          <mat-datepicker #dpEnd></mat-datepicker>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-raised-button color="primary" (click)="createPeriod()" [disabled]="!newPeriodName()">
+        Create Period
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- LIST PERIODS -->
+  <mat-card class="ap-card">
+    <mat-card-title>Periods for {{ year() }}</mat-card-title>
+    <mat-card-subtitle class="chips">
+      <span class="chip">Staff Template: <b>{{ staffTplName() }}</b></span>
+      <span class="chip">Nonstaff Template: <b>{{ nonstaffTplName() }}</b></span>
+      <span class="chip soft" *ngIf="earliestStartISO()">Earliest start: <b>{{ earliestStartISO() | date:'dd MMM yyyy' }}</b></span>
+    </mat-card-subtitle>
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="periods()" class="mat-elevation-z1">
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef> Name </th>
+          <td mat-cell *matCellDef="let p"> {{ p.name }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dates">
+          <th mat-header-cell *matHeaderCellDef> Dates </th>
+          <td mat-cell *matCellDef="let p">
+            <ng-container *ngIf="p.start_at || p.end_at; else noDates">
+              {{ p.start_at | date:'dd MMM yyyy'}} — {{ p.end_at | date:'dd MMM yyyy' }}
+            </ng-container>
+            <ng-template #noDates>—</ng-template>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="plan">
+          <th mat-header-cell *matHeaderCellDef> Plan </th>
+          <td mat-cell *matCellDef="let p">
+            <mat-slide-toggle
+              [checked]="p.plan_edit"
+              (change)="togglePlanEdit(p, $event.checked)"
+              matTooltip="Early-year (staff menulis plan); hanya boleh satu & harus yg tanggal mulai paling awal">
+            </mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="open">
+          <th mat-header-cell *matHeaderCellDef> Open </th>
+          <td mat-cell *matCellDef="let p">
+            <mat-slide-toggle [checked]="p.is_open" (change)="toggleOpen(p, $event.checked)"></mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef> Active </th>
+          <td mat-cell *matCellDef="let p">
+            <mat-slide-toggle [checked]="p.is_active" (change)="toggleActive(p, $event.checked)"></mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef style="text-align:right;"> Actions </th>
+          <td mat-cell *matCellDef="let p" style="text-align:right;">
+            <button mat-icon-button matTooltip="Set dates" (click)="openDates(p)">
+              <mat-icon>event</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(p)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['name','dates','plan','open','active','actions']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['name','dates','plan','open','active','actions'];"></tr>
+      </table>
+    </div>
+  </mat-card>
+
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+</div>

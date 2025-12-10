@@ -1,0 +1,275 @@
+/* Toolbar */
+.tb-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .tb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+    text-decoration: none;
+    margin-right: 12px;
+
+    mat-icon {
+      font-size: 20px;
+      height: 20px;
+      width: 20px;
+    }
+  }
+
+  .tb-title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+}
+
+/* Page container */
+.tb-container {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 16px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left column: Aspects list */
+.tb-aspects {
+  padding-bottom: 8px;
+
+  mat-card-title {
+    font-weight: 600;
+    padding: 12px 12px 0 12px;
+  }
+}
+
+.tb-weight-remain {
+  margin: 8px 12px 12px;
+  font-size: 13px;
+  color: rgba(0,0,0,0.6);
+}
+
+/* Aspect list & items */
+.tb-aspect-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  max-height: calc(100vh - 240px);
+  overflow: auto;
+}
+
+.tb-aspect-item {
+  border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: #fff;
+  transition: background 120ms ease, border-color 120ms ease;
+  cursor: pointer;
+
+  &.cdk-drag-preview {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+
+  &.active {
+    border-color: var(--mdc-theme-primary, #3f51b5);
+    background: rgba(63,81,181,0.05);
+  }
+
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .drag {
+      color: rgba(0,0,0,0.38);
+      cursor: grab;
+    }
+    .name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+  }
+
+  .right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    .weight {
+      min-width: 48px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: rgba(0,0,0,0.7);
+      font-weight: 600;
+    }
+
+    .chips {
+      margin: 0 2px;
+      display: inline-flex;
+      gap: 4px;
+
+      ::ng-deep .mat-mdc-chip {
+        height: 22px;
+        font-size: 11px;
+        border-radius: 999px;
+      }
+    }
+
+    button[mat-icon-button] {
+      height: 32px;
+      width: 32px;
+    }
+  }
+}
+
+/* Right column: Editor area */
+.tb-editor {
+  display: grid;
+  gap: 16px;
+}
+
+.tb-card {
+  padding-bottom: 6px;
+
+  mat-card-title {
+    padding: 10px 12px 0 12px;
+    font-weight: 600;
+  }
+
+  mat-card-content {
+    padding-top: 10px;
+  }
+}
+
+/* Forms */
+.form-grid {
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.flag-row {
+  padding: 0 12px 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  ::ng-deep .mdc-form-field > label {
+    font-size: 13px;
+  }
+}
+
+/* Sub-aspect list */
+.tb-sub-list {
+  margin-top: 12px;
+  padding: 0 8px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.tb-sub-item {
+  border: 1px dashed rgba(0,0,0,0.12);
+  background: #fafafa;
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .drag {
+      color: rgba(0,0,0,0.38);
+      cursor: grab;
+    }
+    .name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+
+  .right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    .weight {
+      min-width: 48px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: rgba(0,0,0,0.7);
+      font-weight: 600;
+    }
+  }
+}
+
+.sub-actions {
+  padding: 6px 12px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .spacer {
+    flex: 1;
+  }
+}
+
+/* Inline edit sub form */
+.edit-sub {
+  margin-top: 8px;
+  padding: 8px 4px 4px 4px;
+
+  .row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    padding: 8px 8px 0 8px;
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .actions {
+    padding: 6px 8px 0 8px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+/* Error message */
+.error {
+  color: #c62828;
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}

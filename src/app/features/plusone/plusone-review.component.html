@@ -1,0 +1,98 @@
+<mat-toolbar color="primary" class="pr-toolbar">
+  <a class="pr-back" [routerLink]="['/plusone/reviews']">
+    <mat-icon>arrow_back</mat-icon>
+    <span>Back to List</span>
+  </a>
+  <span class="pr-title">{{ title() }}</span>
+  <span class="spacer"></span>
+  <span class="status" [ngClass]="badge()">{{ badge() | uppercase }}</span>
+</mat-toolbar>
+
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="pr-wrap" *ngIf="plan() as p; else errorOrLoading">
+  <mat-card class="pr-summary">
+    <div class="summary-item">
+      <div class="label">Employee</div>
+      <div class="value">{{ p.employee.name }}</div>
+      <div class="sub">
+        {{ p.employee.position || '-' }}
+        <ng-container *ngIf="p.employee.department"> • {{ p.employee.department }}</ng-container>
+      </div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Appraisal ID</div>
+      <div class="value">#{{ p.appraisal_id }}</div>
+      <div class="sub" *ngIf="p.submitted_at">Submitted {{ p.submitted_at | date:'DD-MM-YY' }}</div>
+    </div>
+  </mat-card>
+
+  <div class="pr-columns">
+    <div class="pr-left">
+      <mat-card class="pr-aspect" *ngFor="let a of aspectsToReview()">
+        <div class="head">
+          <div class="name">{{ a.name }}</div>
+          <div class="meta">
+            <span class="chip" [class.editable]="a.editable_staff || a.editable_nonstaff">
+              {{ (a.editable_staff || a.editable_nonstaff) ? 'Editable' : 'Fixed' }}
+            </span>
+            <mat-chip-listbox class="chips" style="margin-left:.5rem">
+              <mat-chip *ngIf="a.editable_staff" selected color="primary" disableRipple>Staff</mat-chip>
+              <mat-chip *ngIf="a.editable_nonstaff" selected color="accent" disableRipple>Nonstaff</mat-chip>
+            </mat-chip-listbox>
+            <span class="chip">Target {{ a.aspect_weight }}%</span>
+            <span class="chip" [class.bad]="usedOf(a) !== a.aspect_weight">Used {{ usedOf(a) }}%</span>
+            <span class="chip">Remain {{ remainingOf(a) }}%</span>
+          </div>
+        </div>
+
+        <div class="items">
+          <div class="item" *ngFor="let it of a.items">
+            <div class="left">
+              <mat-icon [matTooltip]="it.source === 'custom' ? 'Custom item from employee' : 'Fixed item from template'">
+                {{ it.source === 'custom' ? 'playlist_add' : 'fact_check' }}
+              </mat-icon>
+              <div>
+                <div class="title">{{ it.name }}</div>
+                <div class="desc" *ngIf="it.description">{{ it.description }}</div>
+              </div>
+            </div>
+            <div class="right">
+              <span class="w">{{ it.weight }}%</span>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="pr-right">
+      <mat-card class="pr-decision">
+        <div class="title">Decision</div>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Feedback Notes</mat-label>
+          <textarea matInput [(ngModel)]="note" rows="6" placeholder="Write feedback for Request Changes (optional for Approve)"></textarea>
+        </mat-form-field>
+
+        <div class="actions">
+          <button mat-stroked-button color="warn" (click)="onRequestChanges()" [disabled]="!note()">
+            <mat-icon>undo</mat-icon>
+            Request Changes
+          </button>
+          <button mat-raised-button color="primary" (click)="onApprove()">
+            <mat-icon>check_circle</mat-icon>
+            Approve
+          </button>
+        </div>
+
+        <div class="hint">
+          • <b>Approve</b>: Locks the Early Plan and copies it to the scoring phase.<br>
+          • <b>Request Changes</b>: Unlocks the plan with your notes for the employee to revise.
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<ng-template #errorOrLoading>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+</ng-template>

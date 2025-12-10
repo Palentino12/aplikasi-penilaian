@@ -1,0 +1,59 @@
+<div class="admin-dashboard">
+  <div class="head">
+    <h1 class="title">Admin Dashboard</h1>
+    <div class="period">Active Period: <strong>{{ periodLabel }}</strong></div>
+  </div>
+
+  <div *ngIf="loading()" class="state">Loading…</div>
+  <div *ngIf="!loading() && err()" class="state error">{{ err() }}</div>
+
+  <ng-container *ngIf="!loading() && !err() && data() as d">
+    <!-- Users by role -->
+    <div class="grid grid-roles">
+      <mat-card class="card" *ngFor="let r of d.usersByRole">
+        <div class="label">{{ r.role }}</div>
+        <div class="value">{{ r.count }}</div>
+      </mat-card>
+    </div>
+
+    <!-- Appraisal totals -->
+    <div class="grid grid-totals">
+      <mat-card class="card">
+        <div class="label">Total Appraisals</div>
+        <div class="value">{{ d.totals.total_appraisals }}</div>
+      </mat-card>
+      <mat-card class="card">
+        <div class="label">Draft</div>
+        <div class="value">{{ d.totals.draft }}</div>
+      </mat-card>
+      <mat-card class="card">
+        <div class="label">In Review</div>
+        <div class="value">{{ d.totals.in_review }}</div>
+      </mat-card>
+      <mat-card class="card">
+        <div class="label">Submitted</div>
+        <div class="value">{{ d.totals.submitted }}</div>
+      </mat-card>
+      <mat-card class="card">
+        <div class="label">Finalized</div>
+        <div class="value">{{ d.totals.finalized }}</div>
+      </mat-card>
+    </div>
+
+    <!-- Submission breakdown -->
+    <div class="grid grid-submits">
+      <mat-card class="card">
+        <div class="label">Self Submitted</div>
+        <div class="value">{{ d.totals.self_submitted }}</div>
+      </mat-card>
+      <mat-card class="card">
+        <div class="label">Superior Submitted</div>
+        <div class="value">{{ d.totals.superior_submitted }}</div>
+      </mat-card>
+      <mat-card class="card">
+        <div class="label">+1 Submitted</div>
+        <div class="value">{{ d.totals.plusone_submitted }}</div>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

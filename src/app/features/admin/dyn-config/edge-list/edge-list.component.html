@@ -1,0 +1,95 @@
+<div class="page edges-page">
+  <mat-card class="page-header-card">
+    <h1 class="page-title">Workflow Edges (Transitions)</h1>
+    <button mat-stroked-button (click)="reload()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon> Reload Edges
+    </button>
+  </mat-card>
+
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <mat-card class="form-card">
+    <mat-card-title>{{ isEditMode() ? 'Edit Edge' : 'Add New Edge' }}</mat-card-title>
+    <mat-card-content class="form-content">
+      <mat-form-field appearance="outline">
+        <mat-label>From Stage</mat-label>
+        <mat-select [(ngModel)]="edit.from_stage" name="from_stage" required [disabled]="isEditMode()">
+          <mat-option *ngFor="let s of stages()" [value]="s.stage_code">{{ s.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>To Stage</mat-label>
+        <mat-select [(ngModel)]="edit.to_stage" name="to_stage" required [disabled]="isEditMode()">
+          <mat-option *ngFor="let s of stages()" [value]="s.stage_code">{{ s.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Guard (Condition)</mat-label>
+        <mat-select [(ngModel)]="edit.guard_code" name="guard_code">
+          <mat-option [value]="null">— No Guard (Always Pass) —</mat-option>
+          <mat-option *ngFor="let g of guards()" [value]="g.guard_code"> ({{g.guard_code}})</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Priority</mat-label>
+        <input matInput type="number" [(ngModel)]="edit.priority" name="priority" />
+        <mat-hint>Lower number = higher priority (e.g., 10)</mat-hint>
+      </mat-form-field>
+
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-stroked-button (click)="clearForm()" *ngIf="isEditMode()">Cancel Edit</button>
+      <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || !edit.from_stage || !edit.to_stage">
+        <mat-icon>{{ isEditMode() ? 'save' : 'add' }}</mat-icon>
+        {{ isEditMode() ? 'Save Changes' : 'Add Edge' }}
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="table-card">
+     <div class="table-wrap">
+      <table mat-table [dataSource]="rows()">
+
+        <ng-container matColumnDef="from">
+          <th mat-header-cell *matHeaderCellDef> From Stage </th>
+          <td mat-cell *matCellDef="let e"> <code>{{ e.from_stage }}</code> </td>
+        </ng-container>
+        <ng-container matColumnDef="to">
+          <th mat-header-cell *matHeaderCellDef> To Stage </th>
+          <td mat-cell *matCellDef="let e"> <code>{{ e.to_stage }}</code> </td>
+        </ng-container>
+        <ng-container matColumnDef="guard">
+          <th mat-header-cell *matHeaderCellDef> Guard </th>
+          <td mat-cell *matCellDef="let e"> <code>{{ e.guard_code || '—' }}</code> </td>
+        </ng-container>
+        <ng-container matColumnDef="priority">
+          <th mat-header-cell *matHeaderCellDef> Priority </th>
+          <td mat-cell *matCellDef="let e"> {{ e.priority }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let e" class="actions-cell">
+            <button mat-icon-button color="primary" (click)="pick(e)" matTooltip="Edit Edge">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="del(e)" matTooltip="Delete Edge">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        <tr class="mat-row empty-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                No edges defined yet.
+            </td>
+        </tr>
+      </table>
+    </div>
+  </mat-card>
+</div>

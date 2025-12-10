@@ -1,0 +1,40 @@
+.admin-dashboard{
+  display:flex; flex-direction:column; gap:16px;
+}
+
+.head{
+  display:flex; align-items:baseline; gap:16px; justify-content:space-between;
+}
+.title{ margin:0; font-size:22px; font-weight:700; }
+.period{ color:#6b7280; }
+
+.state{ padding:16px; }
+.state.error{ color:#dc2626; }
+
+.grid{
+  display:grid; gap:12px;
+}
+.grid-roles{
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+}
+.grid-totals{
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
+}
+.grid-submits{
+  grid-template-columns: repeat(3, minmax(160px, 1fr));
+}
+
+.card{
+  padding:14px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.label{ color:#6b7280; font-size:12px; }
+.value{ font-size:22px; font-weight:700; }
+@media (max-width: 1200px){
+  .grid-roles{ grid-template-columns: repeat(3, 1fr); }
+  .grid-totals{ grid-template-columns: repeat(3, 1fr); }
+  .grid-submits{ grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px){
+  .grid-roles, .grid-totals, .grid-submits{ grid-template-columns: repeat(2, 1fr); }
+}

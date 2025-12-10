@@ -1,0 +1,149 @@
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="view-wrap" *ngIf="!loading() && appraisal() as p; else stateBox">
+
+  <header class="view-head">
+    <div class="left">
+      <div class="title-row">
+        <a [routerLink]="['/dashboard']" mat-icon-button color="primary"><mat-icon>arrow_back</mat-icon></a>
+        <h1>Appraisal Report</h1>
+      </div>
+      <div class="sub">
+        {{ p.employee.name }} · {{ p.employee.position || '—' }} · {{ p.employee.department || '—' }}
+      </div>
+    </div>
+    <div class="right">
+      <div class="meta-box">
+        <label>Period</label>
+        <div class="val">{{ p.period.label }}</div>
+      </div>
+      <div class="meta-box">
+        <label>Stage</label>
+        <div class="val">{{ p.dyn_stage }}</div>
+      </div>
+      <div class="meta-box">
+        <label>Total Score</label>
+        <div class="val score">{{ p.total_score | number:'1.1-2' }}</div>
+      </div>
+      <div class="meta-box" *ngIf="p.calibrated_score">
+        <label style="color:#ea580c">Final Score</label>
+        <div class="val score" style="color:#ea580c">
+          {{ p.calibrated_score | number:'1.1-2' }}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="view-grid">
+    <div class="aspects-container">
+      <div class="aspect-card" *ngFor="let aspect of p.aspects">
+        <div class="ac-head">
+          <h3>{{ aspect.name }}</h3>
+        </div>
+        <div class="ac-body">
+          <div class="item-box" *ngFor="let item of aspect.items">
+            <div class="ib-head">
+              <span class="name">{{ item.name }}</span>
+              <span class="weight">{{ item.weight }}%</span>
+            </div>
+            <div class="ib-desc" *ngIf="item.description_self">
+              Target: {{ item.description_self }}
+            </div>
+
+            <div class="review-rows">
+              <div class="r-row">
+                <div class="lbl">Self</div>
+                <div class="scr">{{ item.score_self ?? '-' }}</div>
+                <div class="cmt">{{ item.comment_self || '—' }}</div>
+              </div>
+
+              <div class="r-row">
+                <div class="lbl">
+                  Direct
+                  <span class="editor-badge" *ngIf="item.superior_editor_name">
+                     Ed: {{ item.superior_editor_name }}
+                  </span>
+                </div>
+                <div class="scr">{{ item.score_superior ?? '-' }}</div>
+                <div class="cmt">{{ item.comment_superior || '—' }}</div>
+              </div>
+
+              <div class="r-row">
+                <div class="lbl">
+                  Reviewer
+                  <span class="editor-badge" *ngIf="item.plusone_editor_name">
+                     Ed: {{ item.plusone_editor_name }}
+                  </span>
+                </div>
+                <div class="scr">{{ item.score_superior_plus_1 ?? '-' }}</div>
+                <div class="cmt">{{ item.comment_superior_plus_1 || '—' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar-container">
+
+      <div class="side-card">
+        <h3>Overall Comments</h3>
+
+        <div class="comment-box" *ngIf="p.overall_comment_self">
+          <span class="cb-label">Employee</span>
+          {{ p.overall_comment_self }}
+        </div>
+
+        <div class="comment-box" *ngIf="p.overall_comment_superior">
+          <span class="cb-label">Direct Superior</span>
+          {{ p.overall_comment_superior }}
+        </div>
+
+        <div class="comment-box" *ngIf="p.overall_comment_plusone">
+          <span class="cb-label">Reviewer (+1)</span>
+          {{ p.overall_comment_plusone }}
+        </div>
+
+        <div class="comment-box" *ngIf="!p.overall_comment_self && !p.overall_comment_superior && !p.overall_comment_plusone">
+          <span style="color:#94a3b8; font-style:italic;">No overall comments yet.</span>
+        </div>
+      </div>
+
+      <div class="side-card" *ngIf="p.disciplinary_record as rec"
+           [style.border-color]="'#fca5a5'" [style.background]="'#fff1f2'">
+        <h3 style="color:#b91c1c; border-color:#fecaca">Disciplinary Record</h3>
+        <ul class="disc-list">
+          <li><span>Absence</span> <strong>{{ rec.absence_days }} days</strong></li>
+          <li><span>Sick</span> <strong>{{ rec.sick_days }} days</strong></li>
+          <li [class.warn]="rec.warning_1"><span>Warning 1</span> <strong>{{ rec.warning_1 ? 'Yes' : 'No' }}</strong></li>
+          <li [class.warn]="rec.warning_2"><span>Warning 2</span> <strong>{{ rec.warning_2 ? 'Yes' : 'No' }}</strong></li>
+          <li [class.warn]="rec.warning_3"><span>Warning 3</span> <strong>{{ rec.warning_3 ? 'Yes' : 'No' }}</strong></li>
+          <li [class.alert]="rec.blockade"><span>Blockade</span> <strong>{{ rec.blockade ? 'YES' : 'No' }}</strong></li>
+        </ul>
+      </div>
+
+      <div class="side-card" *ngIf="p.calibrated_score || p.calibrated_note">
+        <h3>Calibration Info</h3>
+        <div class="comment-box">
+          <span class="cb-label">Final Score</span>
+          <div style="font-size: 24px; font-weight: 700; color: #ea580c;">{{ p.calibrated_score }}</div>
+        </div>
+        <div class="comment-box" *ngIf="p.calibrated_note">
+          <span class="cb-label">Reason</span>
+          {{ p.calibrated_note }}
+        </div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 8px;" *ngIf="p.calibrated_by_name">
+          Edited by: {{ p.calibrated_by_name }}
+        </div>
+      </div>
+
+    </aside>
+  </main>
+</div>
+
+<ng-template #stateBox>
+  <div style="padding:40px; text-align:center; color:#64748b;" *ngIf="error(); else loadingBox">{{ error() }}</div>
+</ng-template>
+<ng-template #loadingBox>
+  <div style="padding:40px; text-align:center;">Loading...</div>
+</ng-template>

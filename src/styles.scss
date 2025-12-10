@@ -1,0 +1,221 @@
+/* ========= Angular Material theme ========= */
+@use '@angular/material' as mat;
+
+/* Wajib */
+@include mat.core();
+
+/* Palet M2 (pilih tone mendekati #1d4ed8) */
+$archi-primary: mat.m2-define-palette(mat.$m2-indigo-palette, 600); // 600/700 paling dekat
+$archi-accent : mat.m2-define-palette(mat.$m2-indigo-palette, 400); // boleh 400~600
+$archi-warn   : mat.m2-define-palette(mat.$m2-red-palette);
+
+/* Tema light M2
+   NOTE: kunci harus 'primary' | 'accent' | 'warn' (bukan 'secondary'/'error') */
+$archi-theme: mat.m2-define-light-theme((
+  color: (
+    primary: $archi-primary,
+    accent:  $archi-accent,
+    warn:    $archi-warn
+  ),
+  density: 0
+));
+
+/* 4) Terapkan tema untuk semua komponen (M2 tidak wajib dibungkus selector) */
+@include mat.all-component-themes($archi-theme);
+
+/* ========= Global tokens & helpers ========= */
+:root{
+  --brand:#1d4ed8;
+  --bg:#0b1421;
+  --card:#ffffff;
+  --muted:#6b7280;
+  --radius:14px;
+}
+
+html, body { height: 100%; }
+body{
+  margin:0;
+  font-family: Roboto, Arial, sans-serif;
+  background: var(--bg);
+}
+
+:root { --radius: 22px; }
+
+@mixin card-glass {
+  background: var(--card-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+
+.auth-hero{ display:grid; align-content:start; justify-items:center; gap:24px; padding:56px 16px; place-items: center;}
+.auth-brand{ color:#e5eefc; letter-spacing:.5rem; font-weight:600; font-size:28px; text-align:center; }
+.auth-card{ width:min(560px, 92vw); background:var(--card); border-radius:var(--radius); box-shadow:0 20px 70px rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.08); padding:24px; }
+.form-grid{ display:grid; gap:14px; }
+.center{ text-align:center; }
+.muted{ color:var(--muted); }
+.sep{ height:8px; }
+.mat-mdc-form-field{ width:100%; }
+
+/* sedikit penekanan tombol utama */
+.mdc-button--raised.mat-mdc-button-base.mat-primary{
+  box-shadow: 0 6px 18px rgba(29,78,216,.25);
+}
+
+.select-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 1px solid rgba(0,0,0,0.12);
+  outline: none;
+}
+
+/* Target panel overlay mat-select secara spesifik */
+.mat-mdc-select-panel .search-option.mat-mdc-option {
+  padding: 0 !important;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: white;
+}
+
+
+/* ============================================================
+   GLOBAL PAGINATOR OVERRIDE
+============================================================ */
+.mat-mdc-paginator-container {
+  display: flex !important;
+  justify-content: space-between !important; /* Memisahkan kiri dan kanan */
+  width: 100% !important;
+  padding: 0 16px !important;
+  flex-wrap: wrap-reverse; /* Agar responsif di layar kecil */
+}
+
+/* Grup Kiri: Items per page */
+.mat-mdc-paginator-page-size {
+  margin-right: auto !important; /* Mendorong elemen navigasi ke ujung kanan */
+  display: flex !important;
+  align-items: baseline !important;
+}
+
+/* Grup Kanan: Range label (1 of 10) & Arrows */
+.mat-mdc-paginator-range-actions {
+  margin-left: 0 !important;
+}
+
+/* Agar paginator menyatu cantik dengan card di atasnya jika dipisah container */
+.mat-mdc-paginator {
+  border-top: 1px solid rgba(0,0,0,0.08);
+  background: #fff;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* =========================================
+   SCORING DROPDOWN STYLES (FINAL)
+   ========================================= */
+
+/* TRIGGER: Tampilan di dalam kotak input (HANYA ANGKA) */
+.score-trigger-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; /* Sedikit lebih besar agar pas */
+  height: 30px;
+  border-radius: 50%; /* Lingkaran penuh = Desain "Nilai Akhir" */
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Shadow agar pop */
+
+  /* Warna-warni sesuai nilai */
+  &[data-score="1"] { background-color: #ef4444; } /* Merah */
+  &[data-score="2"] { background-color: #f97316; } /* Oranye */
+  &[data-score="3"] { background-color: #eab308; } /* Kuning */
+  &[data-score="4"] { background-color: #10b981; } /* Hijau Teal */
+  &[data-score="5"] { background-color: #3b82f6; } /* Biru Royal */
+  &[data-score="null"], &[data-score="-"] { background-color: #94a3b8; display:none; } /* Sembunyikan jika kosong */
+}
+
+/* PANEL: Memaksa dropdown lebar agar deskripsi terbaca */
+.score-panel.mat-mdc-select-panel {
+  min-width: 380px !important; /* Lebar panel minimum */
+  max-width: 95vw !important;
+  border-radius: 12px !important;
+}
+
+/*  OPSI: Tampilan list pilihan */
+.score-panel .mat-mdc-option {
+  height: auto !important;
+  min-height: 64px !important;
+  padding: 10px 16px !important;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.score-option-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+/* Badge di dalam list (KOTAK) untuk membedakan dengan hasil akhir */
+.score-opt-badge {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px; /* Kotak tumpul */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: #475569;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  transition: all 0.2s;
+}
+
+/* Efek saat opsi dipilih/hover */
+.mat-mdc-option.mdc-list-item--selected .score-opt-badge,
+.mat-mdc-option:hover .score-opt-badge {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+.score-opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.score-opt-label {
+  font-weight: 600; font-size: 14px; color: #0f172a;
+}
+
+.score-opt-desc {
+  font-size: 11px; color: #64748b; line-height: 1.3; white-space: normal;
+}
+
+// Tweaks untuk Dropdown Skor Multiline
+.mat-mdc-option.score-option {
+  height: auto !important;
+  min-height: 64px !important; /* Beri ruang untuk 2 baris */
+  line-height: normal !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+
+  .mdc-list-item__primary-text {
+    white-space: normal !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}

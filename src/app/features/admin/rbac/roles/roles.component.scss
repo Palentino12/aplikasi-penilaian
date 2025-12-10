@@ -1,0 +1,47 @@
+/* Gaya umum halaman */
+:host { display: block; }
+.page {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Kartu header */
+.page-header-card { padding: 12px 16px; }
+.page-title { margin: 0; font-size: 20px; font-weight: 700; }
+
+/* Kartu Form */
+.form-card { padding-bottom: 8px; /* Ruang untuk actions */ }
+.form-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Kolom responsif */
+  gap: 12px;
+  padding: 16px 0 8px; /* Padding atas/bawah */
+}
+/* Field description bisa lebih lebar */
+.description-field {
+  grid-column: span 2; /* Span 2 kolom jika memungkinkan */
+  @media (max-width: 600px) {
+    grid-column: span 1; /* Kembali 1 kolom di layar kecil */
+  }
+}
+
+/* Kartu Tabel */
+.table-card { padding: 0; /* Hapus padding default agar tabel mepet */ }
+.table-wrap { overflow-x: auto; } /* Scroll jika perlu */
+table { width: 100%; }
+
+/* Styling kolom actions */
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+  button { margin-left: 4px; }
+}
+
+/* Baris kosong */
+.empty-row td {
+    padding: 24px;
+    text-align: center;
+    color: rgba(0,0,0,.54);
+}

@@ -1,0 +1,219 @@
+/* src/app/features/admin/pages/admin-periods.component.scss */
+
+:host {
+  display: block;
+}
+
+/* ===== TOOLBAR (RESPONSIVE) ===== */
+.ap-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, #1d4ed8, #1e40af); /* Brand Blue */
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  flex-wrap: wrap; /* Izinkan turun ke bawah */
+  min-height: 64px;
+  height: auto !important; /* Override height default mat-toolbar */
+
+  span {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  /* Tombol Reload */
+  button {
+    color: #fff !important;
+    border-color: rgba(255,255,255,0.4) !important;
+    white-space: nowrap;
+  }
+}
+
+/* Spacer utility */
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ===== MAIN CONTAINER ===== */
+.ap-container {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px; /* Padding kiri-kanan agar tidak mepet layar HP */
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ===== CARDS ===== */
+.ap-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  padding: 0; /* Reset padding, gunakan content padding */
+  overflow: hidden;
+
+  mat-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 20px 20px 12px;
+    margin: 0;
+  }
+
+  mat-card-content {
+    padding: 0 20px 20px;
+  }
+
+  mat-card-actions {
+    padding: 16px 20px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    flex-wrap: wrap; /* Tombol turun ke bawah jika sempit */
+    gap: 12px;
+    justify-content: flex-end;
+  }
+}
+
+/* ===== FORM GRID (Input Fields) ===== */
+/* Grid Responsif: Otomatis jadi 1 kolom di HP, 2-3 kolom di Desktop */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+/* Form Field Width Fix */
+.ap-card mat-form-field {
+  width: 100%;
+}
+
+/* Hint text */
+.hint {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  font-style: italic;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+/* ===== CHIPS (Subtitle) ===== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 16px; /* Posisi di bawah title */
+  margin-top: -8px;
+}
+
+.chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  font-weight: 500;
+
+  b { color: #0f172a; }
+
+  &.soft { background: #fff; border-style: dashed; }
+}
+
+/* ===== TABLE LAYOUT ===== */
+/* Wrapper ini KUNCI agar tabel bisa scroll horizontal di HP */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto; /* Scroll horizontal aktif */
+  -webkit-overflow-scrolling: touch;
+  border-top: 1px solid #e2e8f0;
+}
+
+table[mat-table] {
+  width: 100%;
+  min-width: 850px; /* Paksa lebar tabel minimal agar kolom tidak hancur/gepeng */
+}
+
+.mat-mdc-header-row {
+  background-color: #f8fafc;
+}
+
+.mat-mdc-header-cell {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  padding: 0 16px;
+}
+
+.mat-mdc-cell {
+  font-size: 14px;
+  color: #334155;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+/* Actions Column */
+.actions-cell {
+  white-space: nowrap;
+  text-align: right;
+  button { margin-left: 4px; }
+}
+
+/* Slide Toggle Adjustment */
+.mat-mdc-slide-toggle {
+  transform: scale(0.9); /* Sedikit lebih kecil agar rapi */
+}
+
+/* Error Message */
+.error {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #fef2f2;
+  color: #dc2626;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  font-size: 14px;
+}
+
+/* ===== MEDIA QUERY KHUSUS MOBILE (< 600px) ===== */
+@media (max-width: 600px) {
+  /* Toolbar tumpuk ke bawah */
+  .ap-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+
+    .spacer { display: none; } /* Hilangkan spacer */
+
+    button {
+      width: 100%; /* Tombol reload full width */
+    }
+  }
+
+  /* Card Actions tumpuk ke bawah */
+  .ap-card mat-card-actions {
+    flex-direction: column;
+    button {
+      width: 100%;
+      margin: 0 !important;
+    }
+  }
+
+  /* Grid form jadi 1 kolom penuh */
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ap-container {
+    margin: 16px auto;
+    gap: 16px;
+  }
+}

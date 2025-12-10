@@ -1,0 +1,15 @@
+<header class="navbar">
+  <div class="left">
+    <button class="hamburger" (click)="toggleSidebar?.()" aria-label="Toggle sidebar">☰</button>
+
+    <a routerLink="/" class="brand">
+      <span class="brand-ico">📈</span>   <!-- ✅ ikon grafik -->
+      <span class="brand-text">Performance Appraisal</span>
+    </a>
+  </div>
+
+  <div class="right">
+    <span class="roles">{{ roles().join(' · ') || '—' }}</span>
+    <button class="logout" (click)="logout()">Logout</button>
+  </div>
+</header>

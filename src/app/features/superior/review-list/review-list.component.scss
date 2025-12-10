@@ -1,0 +1,146 @@
+/* Tambahkan atau modifikasi gaya ini */
+:host {
+  display: block;
+}
+
+.page {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header-card {
+  padding: 12px 16px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.toolbar-card {
+  padding: 12px 16px;
+}
+
+/* Ganti .filter-controls menjadi .toolbar-controls */
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap; // Wrap di layar kecil
+  gap: 12px;
+  align-items: center;
+
+  /* Form fields */
+  mat-form-field {
+    flex-grow: 1; // Defaultnya bisa membesar
+    flex-basis: 180px; // Basis ukuran sebelum wrap
+  }
+
+  /* Input search agar lebih dominan */
+  .search-field.grow {
+    flex-grow: 3;
+    min-width: 250px;
+  }
+
+  /* Filter select dan tombol agar tidak terlalu lebar */
+  .filter-field.shrink,
+  .period-filter.shrink,
+  button.shrink {
+    flex-grow: 0;
+    flex-shrink: 0;
+  }
+
+   .filter-field.shrink,
+   .period-filter.shrink {
+     min-width: 160px; // Cukup untuk filter
+   }
+
+  /* Tombol reload */
+  button.shrink {
+    margin-left: auto; // Dorong ke kanan
+  }
+}
+
+/* Hapus spacer dan .filters */
+.spacer, .filters { display: none; }
+
+.error-box {
+  padding: 16px;
+  background-color: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+  border-radius: 8px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #fff;
+}
+
+table[mat-table] {
+  width: 100%;
+}
+
+.mat-mdc-header-row {
+  background-color: #f8f9fa;
+}
+.mat-mdc-header-cell {
+  font-weight: 600;
+  color: #343a40;
+  font-size: 13px;
+}
+
+.mat-mdc-cell {
+  color: #495057;
+  border-bottom-color: #f1f3f5;
+  border-top-color: #f1f3f5;
+}
+
+.mat-mdc-row:hover .mat-mdc-cell {
+  background-color: #f8f9fa;
+}
+
+.employee-cell {
+  .name { font-weight: 600; }
+  .position { font-size: 12px; color: #6c757d; }
+}
+
+/* Styling Pills (dari plusone) */
+.status-pill, .kind-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+  text-transform: capitalize;
+  border: 1px solid transparent;
+}
+/* Status */
+.status-pill.status-submitted { background-color: #e3f2fd; color: #0d47a1; border-color: #bbdefb;}
+.status-pill.status-plan_review_direct { background-color: #e3f2fd; color: #0d47a1; border-color: #bbdefb;}
+.status-pill.status-scoring_direct { background-color: #fffde7; color: #f57f17; border-color: #fff9c4;}
+/* Tambahkan status lain jika ada */
+
+.kind-pill.kind-plan { background-color: #e8f5e9; color: #1b5e20; border-color: #c8e6c9;}
+.kind-pill.kind-scoring { background-color: #fce4ec; color: #880e4f; border-color: #f8bbd0;}
+
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+  a[mat-flat-button] {
+    mat-icon { margin-right: 6px; }
+  }
+}
+
+.no-rows td,
+.mat-row.mat-no-data-row .mat-cell {
+   padding: 24px;
+   text-align: center;
+   color: rgba(0,0,0,.6);
+   justify-content: center;
+}

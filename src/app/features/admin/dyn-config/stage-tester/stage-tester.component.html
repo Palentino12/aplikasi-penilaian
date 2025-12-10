@@ -1,0 +1,51 @@
+<div class="page tester-page">
+  <mat-card class="page-header-card">
+    <h1 class="page-title">Workflow · Stage Access Tester</h1>
+  </mat-card>
+
+  <mat-card class="tool-card">
+    <mat-card-title>Check Stage Access</mat-card-title>
+    <mat-card-content class="form-content">
+      <mat-form-field appearance="outline">
+        <mat-label>Appraisal ID</mat-label>
+        <input matInput type="number" [(ngModel)]="appraisalId" name="appraisalId" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Stage to Check</mat-label>
+        <mat-select [(ngModel)]="stage" name="stage">
+          <mat-option [value]="null">(Current Stage)</mat-option>
+          <mat-option *ngFor="let s of stages()" [value]="s.stage_code">{{ s.label }} ({{s.stage_code}})</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-flat-button color="primary" (click)="check()" [disabled]="loading() || !appraisalId">
+        <mat-icon>check_circle_outline</mat-icon> Check Access
+      </button>
+    </mat-card-actions>
+
+    <div *ngIf="result() as r" class="result-box">
+      <pre>{{ r | json }}</pre>
+    </div>
+  </mat-card>
+
+  <mat-divider></mat-divider>
+
+  <mat-card class="tool-card">
+    <mat-card-title>Test Workflow Advancement</mat-card-title>
+    <mat-card-subtitle>For Appraisal ID: {{ appraisalId || '(none)' }}</mat-card-subtitle>
+    <mat-card-content class="actions-content">
+       <button mat-stroked-button (click)="preview()" [disabled]="loading() || !appraisalId">
+        <mat-icon>visibility</mat-icon> Preview Next Stage
+      </button>
+      <button mat-flat-button color="accent" (click)="advance()" [disabled]="loading() || !appraisalId">
+        <mat-icon>skip_next</mat-icon> Force Advance
+      </button>
+    </mat-card-content>
+
+    <div *ngIf="nextStageResult !== undefined" class="result-box">
+      <strong>Next Stage Result:</strong> <code>{{ nextStageResult || '(No next stage found / Terminal)' }}</code>
+    </div>
+  </mat-card>
+</div>

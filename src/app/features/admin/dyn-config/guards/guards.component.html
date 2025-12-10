@@ -1,0 +1,80 @@
+<div class="page guards-page">
+  <mat-card class="page-header-card">
+    <h1 class="page-title">Workflow Guard Catalog</h1>
+    <button mat-stroked-button (click)="refresh()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon> Reload
+    </button>
+  </mat-card>
+
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+  <mat-card class="form-card">
+    <mat-card-title>{{ isEditMode() ? 'Edit Guard' : 'Add New Guard' }}</mat-card-title>
+    <mat-card-content class="form-content">
+      <mat-form-field appearance="outline">
+        <mat-label>Guard Code</mat-label>
+        <input matInput [(ngModel)]="form.guard_code" name="guard_code" required [readonly]="isEditMode()" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Label</mat-label>
+        <input matInput [(ngModel)]="form.label" name="label" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="description-field">
+        <mat-label>Description</mat-label>
+        <textarea matInput [(ngModel)]="form.description" name="description" rows="2"></textarea>
+        <mat-hint>What does this guard check?</mat-hint>
+      </mat-form-field>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-stroked-button (click)="reset()" *ngIf="isEditMode()">Cancel Edit</button>
+      <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || !form.guard_code || !form.label">
+        <mat-icon>{{ isEditMode() ? 'save' : 'add' }}</mat-icon>
+        {{ isEditMode() ? 'Save Changes' : 'Add Guard' }}
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="table-card">
+     <div class="table-wrap">
+      <table mat-table [dataSource]="guards()">
+
+        <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef> Code </th>
+          <td mat-cell *matCellDef="let g"> <code>{{ g.guard_code }}</code> </td>
+        </ng-container>
+
+        <ng-container matColumnDef="label">
+          <th mat-header-cell *matHeaderCellDef> Label </th>
+          <td mat-cell *matCellDef="let g"> {{ g.label }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef> Description </th>
+          <td mat-cell *matCellDef="let g" class="description-cell"> {{ g.description || '—' }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let g" class="actions-cell">
+            <button mat-icon-button color="primary" (click)="edit(g)" matTooltip="Edit Guard">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="remove(g.guard_code)" matTooltip="Delete Guard">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        <tr class="mat-row empty-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                No guards defined yet.
+            </td>
+        </tr>
+      </table>
+    </div>
+  </mat-card>
+</div>

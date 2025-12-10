@@ -1,0 +1,76 @@
+<!-- src/app/features/shared/my-appraisal/my-appraisal.component.html -->
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="ma-container">
+  <mat-card class="headline">
+    <h2>MY APPRAISAL</h2>
+  </mat-card>
+
+  <!-- EARLY (plan_edit) -->
+  <mat-card class="stage" *ngIf="early() as e">
+    <div class="stage-grid">
+      <div class="left">
+        <h3>{{ e.name }}
+          <span class="stage-label" *ngIf="getStageLabel(e.period_id) as label">
+            — {{ label }}
+          </span></h3>
+        <p>Set your goals and (if allowed) add custom sub-aspects for this year.</p>
+        <button mat-stroked-button color="primary" (click)="onFillEarly()">Fill Form</button>
+      </div>
+      <div class="right">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="period">
+          <span class="label">Period</span>
+          <b *ngIf="e.start_at || e.end_at; else dashEarly">
+            {{ e.start_at | date:'dd MMM' }} – {{ e.end_at | date:'dd MMM' }}
+          </b>
+          <ng-template #dashEarly>—</ng-template>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- SCORING periods -->
+  <mat-card class="stage" *ngFor="let p of scoring()">
+    <div class="stage-grid">
+      <div class="left">
+        <h3>{{ p.name }}
+          <span class="stage-label" *ngIf="getStageLabel(p.period_id) as label">
+            — {{ label }}
+          </span>
+        </h3>
+        <p>Self-score and brief self-comment.</p>
+        <button mat-stroked-button color="primary" (click)="onFillScoring(p)">Fill Form</button>
+      </div>
+      <div class="right">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="period">
+          <span class="label">Period</span>
+          <b *ngIf="p.start_at || p.end_at; else dashScore">
+            {{ p.start_at | date:'dd MMM' }} – {{ p.end_at | date:'dd MMM' }}
+          </b>
+          <ng-template #dashScore>—</ng-template>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- TIMELINE -->
+  <mat-card class="timeline" *ngIf="periodsForTimeline().length">
+    <div class="tl-title">Progress Timeline</div>
+    <div class="tl-bar">
+      <div
+        class="tl-node"
+        *ngFor="let t of periodsForTimeline(); let i = index"
+        [class.success]="t.kind==='success'"
+        [style.left.%]="(i/(periodsForTimeline().length-1))*100"
+      >
+        <div class="dot"></div>
+        <div class="label">{{ t.label }}</div>
+      </div>
+      <div class="line"></div>
+    </div>
+  </mat-card>
+
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+</div>

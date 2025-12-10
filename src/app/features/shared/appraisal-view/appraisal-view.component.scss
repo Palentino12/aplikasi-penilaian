@@ -1,0 +1,189 @@
+:host { display: block; background-color: #f8fafc; min-height: 100vh; }
+
+.view-wrap {
+  padding: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* --- Header --- */
+.view-head {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+
+  .left {
+    .title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; color: #1e293b; }
+    .sub { color: #64748b; font-size: 14px; }
+  }
+
+  .right {
+    display: flex; gap: 24px;
+    .meta-box {
+      text-align: right;
+      label { display: block; font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 600; letter-spacing: 0.5px; }
+      .val { font-weight: 600; font-size: 16px; color: #0f172a; }
+      .val.score { font-size: 24px; color: #2563eb; line-height: 1; }
+    }
+  }
+}
+
+/* --- Main Layout (Grid Besar) --- */
+.view-grid {
+  display: grid;
+  gap: 24px;
+  /* Default mobile: 1 kolom */
+  grid-template-columns: 1fr;
+
+  @media (min-width: 1200px) {
+    /* Desktop: Kiri (Aspects) fleksibel, Kanan (Sidebar) tetap 400px */
+    grid-template-columns: 1fr 400px;
+  }
+}
+
+/* --- Left Column: Aspects (MASONRY FIX) --- */
+/* Menggunakan column-count alih-alih Grid untuk menghilangkan gap vertikal */
+.aspects-container {
+  column-count: 1;
+  column-gap: 24px;
+
+  @media (min-width: 900px) {
+     column-count: 2; /* Menjadi 2 kolom masonry pada layar lebar */
+  }
+}
+
+.aspect-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+
+  /* PENTING untuk Masonry: Mencegah kartu terpotong antar kolom */
+  break-inside: avoid;
+
+  /* Margin bawah sebagai pengganti gap grid */
+  margin-bottom: 24px;
+
+  .ac-head {
+    padding: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #f8fafc;
+    h3 { margin: 0; font-size: 16px; font-weight: 600; color: #334155; }
+  }
+
+  .ac-body {
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+}
+
+/* --- Item Styles --- */
+.item-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+
+  .ib-head {
+    display: flex; justify-content: space-between; margin-bottom: 8px;
+    .name { font-weight: 600; font-size: 14px; color: #0f172a; }
+    .weight { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 2px 8px; border-radius: 4px; }
+  }
+
+  .ib-desc {
+    font-size: 13px; color: #64748b; margin-bottom: 12px; font-style: italic;
+    border-bottom: 1px dashed #cbd5e1; padding-bottom: 8px;
+  }
+
+  .review-rows {
+    display: grid; gap: 8px;
+  }
+
+  .r-row {
+    display: grid;
+    grid-template-columns: 80px 50px 1fr; // Label | Score | Comment
+    gap: 12px;
+    align-items: start;
+    font-size: 13px;
+
+    .lbl {
+      color: #64748b; font-weight: 500;
+      display: flex; flex-direction: column;
+    }
+
+    .scr {
+      font-weight: 700; color: #0f172a; text-align: center;
+      background: #f8fafc; border-radius: 4px; padding: 4px 0; border: 1px solid #e2e8f0;
+    }
+
+    .cmt {
+      color: #334155; line-height: 1.5;
+    }
+
+    /* Badge Editor */
+    .editor-badge {
+      font-size: 9px; color: #d97706; // Amber
+      background: #fffbeb; border: 1px solid #fde68a;
+      padding: 1px 4px; border-radius: 3px;
+      margin-top: 2px; width: fit-content;
+    }
+  }
+}
+
+/* --- Right Sidebar --- */
+.sidebar-container {
+  display: flex; flex-direction: column; gap: 24px;
+
+  @media (min-width: 1200px) {
+    position: sticky; top: 24px;
+  }
+}
+
+.side-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+  h3 { margin: 0 0 16px 0; font-size: 15px; font-weight: 600; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+}
+
+/* Disciplinary Specifics */
+.disc-list {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+
+  li {
+    background: #ffffff; border: 1px solid #e2e8f0;
+    padding: 8px; border-radius: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+
+    span { font-size: 12px; color: #64748b; }
+    strong { font-size: 14px; color: #0f172a; }
+
+    &.alert { background: #fef2f2; border-color: #fecaca; strong { color: #dc2626; } } // Merah
+    &.warn { background: #fffbeb; border-color: #fde68a; strong { color: #d97706; } } // Kuning
+  }
+}
+
+.comment-box {
+  background: #f8fafc;
+  padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;
+  font-size: 13px; line-height: 1.6; color: #334155;
+  white-space: pre-wrap;
+  margin-bottom: 16px;
+  &:last-child { margin-bottom: 0; }
+
+  .cb-label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: #94a3b8; text-transform: uppercase; margin-bottom: 4px;
+  }
+}

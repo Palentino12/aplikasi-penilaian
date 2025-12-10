@@ -1,0 +1,125 @@
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div class="sf-wrap" *ngIf="!loading() && !error() && (aspects() | keyvalue).length > 0; else loadingOrError">
+  <div class="sf-header">
+    <h1>MY APPRAISAL</h1>
+    <h2>{{ periodName() }} (Scoring Period)</h2>
+  </div>
+
+  <main class="sf-grid">
+    <section class="sf-aspects-masonry">
+      <div class="aspect-card" *ngFor="let aspect of aspects()">
+        <div class="aspect-head">
+          <h3 class="aspect-title">{{ aspect.name }}</h3>
+          <span class="weight-label">{{ aspect.aspect_weight }}%</span>
+        </div>
+        <mat-divider></mat-divider>
+
+        <div class="sub-aspect-items">
+          <div class="sub-aspect-item" *ngFor="let item of aspect.items">
+            <div class="item-header-row">
+              <div class="item-title">{{ item.name }}</div>
+              <span class="item-weight">{{ item.weight }}%</span>
+            </div>
+
+            <div class="item-desc" *ngIf="item.description">
+               <span class="label">Target:</span> {{ item.description }}
+            </div>
+
+            <div class="item-inputs">
+              <mat-form-field appearance="outline" class="score-field">
+                <mat-label>Score</mat-label>
+                <mat-select [(ngModel)]="item.score_self" [disabled]="!access().can_edit" panelClass="score-panel">
+
+                  <mat-select-trigger>
+                    <span class="score-trigger-badge" [attr.data-score]="item.score_self">
+                      {{ item.score_self }}
+                    </span>
+                  </mat-select-trigger>
+                  <mat-option [value]="null">-</mat-option>
+                  <mat-option *ngFor="let s of scoreOptions" [value]="s.val">
+                    <div class="score-option-row">
+                      <div class="score-opt-badge">{{ s.val }}</div>
+                      <div class="score-opt-text">
+                        <div class="score-opt-label">{{ s.label }}</div>
+                        <div class="score-opt-desc">{{ s.desc }}</div>
+                      </div>
+                    </div>
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="comment-field">
+                <mat-label>Comments</mat-label>
+                <textarea matInput rows="2"
+                          [(ngModel)]="item.comment_self"
+                          [disabled]="!access().can_edit"></textarea>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sf-side">
+      <mat-card class="sf-overall sticky-card">
+        <h3 class="overall-title">Overall Comment *</h3>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Your overall comment</mat-label>
+          <textarea matInput rows="6"
+                    [ngModel]="overallComment()"
+                    (ngModelChange)="overallComment.set($event)"
+                    [disabled]="!access().can_edit"
+                    placeholder="Summarize performance..."></textarea>
+        </mat-form-field>
+
+        <div class="actions btns">
+          <button mat-stroked-button (click)="saveDraft()" [disabled]="saving() || !access().can_edit">
+            <mat-icon>save</mat-icon> Save Draft
+          </button>
+          <button mat-flat-button color="primary"
+                  (click)="submit()"
+                  [disabled]="saving() || !access().can_submit || !isFormValid()">
+            <mat-icon>check_circle</mat-icon> Submit
+          </button>
+        </div>
+        <div class="progress-bar-wrap">
+          <mat-progress-bar mode="determinate" [value]="progress()"></mat-progress-bar>
+       </div>
+       <div class="sf-overall" *ngIf="disciplinaryRecord() as rec"
+           style="margin-top: 24px; border: 1px solid #fca5a5; background: #fff1f2; padding:0; overflow:hidden;">
+          <div style="background: #fecaca; color: #991b1b; padding: 10px 20px; font-weight: 700; font-size:14px; border-bottom: 1px solid #fca5a5;">
+            Disciplinary Record
+          </div>
+          <div style="padding: 16px;">
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 13px;">
+              <li style="display: flex; justify-content: space-between;">
+                <span style="color:#64748b">Absence</span> <strong>{{ rec.absence_days }} days</strong>
+              </li>
+              <li style="display: flex; justify-content: space-between;">
+                <span style="color:#64748b">Sick</span> <strong>{{ rec.sick_days }} days</strong>
+              </li>
+              <li style="display: flex; justify-content: space-between;" *ngIf="rec.warning_1">
+                <span style="color:#d97706">Warning 1</span> <strong>Yes</strong>
+              </li>
+              <li style="display: flex; justify-content: space-between;" *ngIf="rec.warning_2">
+                <span style="color:#d97706">Warning 2</span> <strong>Yes</strong>
+              </li>
+              <li style="display: flex; justify-content: space-between;" *ngIf="rec.warning_3">
+                <span style="color:#d97706">Warning 3</span> <strong>Yes</strong>
+              </li>
+              <li style="display: flex; justify-content: space-between;" *ngIf="rec.blockade">
+                <span style="font-weight:700; color:#dc2626;">BLOCKADE</span> <strong style="color:#dc2626">YES</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </mat-card>
+    </aside>
+  </main>
+</div>
+
+<ng-template #loadingOrError>
+  <div class="state" *ngIf="loading()">Loading form...</div>
+  <div class="state state--error" *ngIf="!loading() && error()">{{ error() }}</div>
+  <div class="state" *ngIf="!loading() && !error() && (aspects() | keyvalue).length === 0">No scoring data found.</div>
+</ng-template>

@@ -1,0 +1,115 @@
+/* Tambahkan atau modifikasi gaya ini */
+:host {
+  display: block; // Pastikan host component mengisi ruang
+}
+
+.page {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px; // Jarak antar card
+}
+
+.page-header-card {
+  padding: 12px 16px; // Sesuaikan padding
+}
+
+.page-title {
+  margin: 0;
+  font-size: 20px; // Ukuran konsisten
+  font-weight: 700; // Ketebalan konsisten
+}
+
+.toolbar-card {
+  padding: 12px 16px; // Padding untuk toolbar
+}
+
+/* Ganti .filter-controls menjadi .toolbar-controls */
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap; // Biarkan wrap di layar kecil
+  gap: 12px;
+  align-items: center;
+
+  /* Form fields */
+  mat-form-field {
+    flex-grow: 1; // Defaultnya bisa membesar
+    flex-basis: 180px; // Basis ukuran sebelum wrap
+  }
+
+  /* Input search agar lebih dominan */
+  .search-field.grow {
+    flex-grow: 3; // Beri prioritas lebih besar
+    min-width: 250px; // Lebar minimal
+  }
+
+  /* Filter select dan tombol agar tidak terlalu lebar */
+  .dept-filter.shrink,
+  .role-filter.shrink,
+  button.shrink {
+    flex-grow: 0; // Jangan membesar
+    flex-shrink: 0; // Jangan menyusut (jika muat)
+  }
+
+  /* Tombol reload */
+  button {
+    margin-left: auto; // Dorong tombol ke paling kanan jika ada sisa ruang
+    // atau biarkan default jika ingin sejajar langsung setelah filter
+  }
+}
+
+/* Hapus .spacer jika ada */
+.spacer { display: none; }
+
+/* Sesuaikan min-width filter jika perlu */
+.dept-filter.shrink,
+.role-filter.shrink {
+  min-width: 160px; // Mungkin perlu disesuaikan
+}
+
+.error-box { // Gaya untuk pesan error jika diperlukan
+  padding: 16px;
+  background-color: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+  border-radius: 8px;
+}
+
+
+.table-wrap {
+  overflow-x: auto; // Scroll horizontal jika tabel terlalu lebar
+  border-radius: 8px; // Sudut tumpul untuk container tabel
+}
+
+table {
+  width: 100%; // Tabel mengisi container
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #e5e7eb;
+  margin-right: 6px;
+  font-size: 12px;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap; // Jaga tombol agar tidak wrap dalam cell
+  button {
+    margin-left: 8px; // Jarak antar tombol
+  }
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+}

@@ -1,0 +1,94 @@
+<div class="auth-hero">
+  <div class="auth-brand">ARCHI</div>
+
+  <mat-card class="auth-card">
+    <h1 class="mat-headline-5" style="margin:0 0 8px">Sign in to your account</h1>
+
+    <form [formGroup]="form" (ngSubmit)="login()" class="form-grid">
+      <!-- Email -->
+      <mat-form-field appearance="fill">
+        <mat-label>Username or email</mat-label>
+        <input
+          matInput
+          formControlName="email"
+          type="email"
+          autocomplete="username email"
+          inputmode="email"
+        />
+        <mat-error *ngIf="form.controls.email.invalid && form.controls.email.touched">
+          Email wajib diisi
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Password -->
+      <mat-form-field appearance="fill">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          [type]="showPw ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="showPw = !showPw"
+          [attr.aria-label]="showPw ? 'hide password' : 'show password'"
+        >
+          <mat-icon>{{ showPw ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="form.controls.password.invalid && form.controls.password.touched">
+          Wajib diisi
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Remember + Forgot -->
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <mat-checkbox
+            [checked]="remember()"
+            (change)="remember.set($any($event.source).checked)">
+            Remember me
+          </mat-checkbox>
+        </div>
+
+        <a routerLink="/auth/forgot-password" class="mat-body-medium">
+          Forgot Password?
+        </a>
+      </div>
+
+      <!-- Submit -->
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        class="full-btn"
+        [disabled]="loading() || form.invalid"
+      >
+        {{ loading() ? 'Signing in…' : 'Sign In' }}
+      </button>
+    </form>
+
+    <!-- Register link -->
+    <div class="mat-body-medium left" style="margin-top:12px">
+      New user? <a routerLink="/auth/register">Register</a>
+    </div>
+
+    <!-- Google -->
+     <div class="brand-divider"></div>
+    <div class="sep"></div>
+    <div class="center muted">Or sign in with</div>
+    <div style="display:flex;justify-content:center">
+      <button mat-stroked-button type="button" class="full-btn" (click)="google()">
+        <mat-icon style="margin-right:6px">login</mat-icon>
+        Google
+      </button>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="err()" style="margin-top:12px;color:#dc2626;text-align:center">
+      {{ err() }}
+    </div>
+  </mat-card>
+</div>

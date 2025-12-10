@@ -1,0 +1,138 @@
+<h2 mat-dialog-title>Edit User: {{ user().name || user().email }}</h2>
+
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+
+<div mat-dialog-content class="dialog-content" *ngIf="!loading()">
+  <div class="readonly-info">
+    <mat-icon>badge</mat-icon>
+    <span>{{ (user().name !== user().email) ? (user().name || '(Name not found)') : '(Name not found)' }}</span>
+  </div>
+
+  <div class="readonly-info">
+    <mat-icon>email</mat-icon>
+    <span>{{ user().email || '—' }}</span>
+  </div>
+
+  <div class="readonly-info">
+    <mat-icon>work_outline</mat-icon>
+    <span>{{ company() || '(Company not found)' }}</span>
+  </div>
+
+  <div class="readonly-info">
+    <mat-icon>work_outline</mat-icon>
+    <span>{{ position() || '(Position not found)' }}</span>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <label class="mat-label label-section">Organizational Unit</label>
+  <div class="unit-grid">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Directorate</mat-label>
+      <mat-select [(ngModel)]="dirId" (selectionChange)="onPickDirectorate()">
+        <mat-option [value]="null">— None —</mat-option>
+        <mat-option *ngFor="let d of directorates()" [value]="d.unit_id">{{ d.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Group</mat-label>
+      <mat-select [(ngModel)]="groupId" (selectionChange)="onPickGroup()">
+        <mat-option [value]="null">— None —</mat-option>
+        <mat-option *ngFor="let g of allGroups()" [value]="g.unit_id">{{ g.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Department</mat-label>
+      <mat-select [(ngModel)]="deptId" (selectionChange)="onPickDepartment()">
+        <mat-option [value]="null">— None —</mat-option>
+        <mat-option *ngFor="let d of allDepartments()" [value]="d.unit_id">{{ d.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <label class="mat-label label-section">Superiors</label>
+  <div class="superior-grid">
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Direct Superior</mat-label>
+      <mat-select [(ngModel)]="directId">
+
+        <mat-option class="search-option">
+          <input
+            matInput
+            placeholder="Search direct superior..."
+            [ngModel]="directSearch()"
+            (ngModelChange)="directSearch.set($event)"
+            (keydown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation()"
+            [ngModelOptions]="{standalone: true}"
+            class="select-search-input"
+          />
+        </mat-option>
+
+        <mat-option [value]="null">— None —</mat-option>
+        <mat-option *ngFor="let u of directOpts()" [value]="u.employee_id">
+          {{ u.name || u.email }}
+        </mat-option>
+        <mat-option *ngIf="!directOpts().length && directSearch()" disabled>
+          No user found.
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Plus One Superior</mat-label>
+      <mat-select [(ngModel)]="plusOneId">
+
+        <mat-option class="search-option">
+          <input
+            matInput
+            placeholder="Search plus one superior..."
+            [ngModel]="plusoneSearch()"
+            (ngModelChange)="plusoneSearch.set($event)"
+            (keydown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation()"
+            [ngModelOptions]="{standalone: true}"
+            class="select-search-input"
+          />
+        </mat-option>
+
+        <mat-option [value]="null">— None —</mat-option>
+        <mat-option *ngFor="let u of plusOpts()" [value]="u.employee_id">
+          {{ u.name || u.email }}
+        </mat-option>
+         <mat-option *ngIf="!plusOpts().length && plusoneSearch()" disabled>
+          No user found.
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="directId() && directId() === plusOneId()">
+        Cannot be the same as Direct Superior.
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div>
+    <label class="mat-label label-roles">Roles</label>
+    <div class="roles-grid">
+      <mat-checkbox *ngFor="let r of allRoles()"
+        [checked]="chosenRoles().has(r.role_code)"
+        (change)="toggleRole(r.role_code, $event.checked)">
+        {{ r.name }}
+      </mat-checkbox>
+    </div>
+  </div>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save($event)"
+          [disabled]="loading() || (directId() && directId() === plusOneId())">
+    Save Changes
+  </button>
+</div>

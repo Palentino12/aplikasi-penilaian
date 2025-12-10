@@ -1,0 +1,108 @@
+.page.actor-matrix-page {
+  .page-header-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: .75rem;
+
+    .legend-item { display: inline-flex; align-items: center; gap: .4rem; }
+    .box {
+      width: 12px; height: 12px; border-radius: 2px; display: inline-block;
+      &.v { background: #2563eb; }   // blue
+      &.e { background: #f59e0b; }   // amber
+      &.s { background: #10b981; }   // emerald
+      &.c { background: #9333ea; }   // purple
+    }
+  }
+
+  /* Scroll jika kolom banyak */
+  .matrix-wrap {
+    overflow: auto;
+    border-top: 1px solid #e5e7eb;
+    border-left: 1px solid #e5e7eb;
+
+    /* grid columns: "260px" utk kolom stage + kolom role (min 110px, fleksibel)  */
+    --grid-cols: 260px repeat(1, minmax(110px, 1fr));
+    display: grid;
+    grid-template-columns: var(--grid-cols);
+  }
+
+  .cell {
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 8px 10px;
+    min-height: 44px;
+    background: #fff;
+
+    &.head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #fafafa;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    &.stage-head {
+      left: 0;
+      z-index: 3;
+    }
+
+    &.role-head { text-align: center; }
+  }
+
+  .stage-cell {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+
+    .stage-label {
+      display: flex; flex-direction: column;
+      .code { font-size: .78rem; opacity: .6; }
+    }
+  }
+
+  /*  checkbox vertikal – SELALU tampak di tiap sel */
+  .matrix-cell {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-rows: repeat(4, 25px);
+    align-content: start;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  /* Warna checkbox = legenda (MDC tokens)  */
+  .actor-check.v {
+    --mdc-checkbox-selected-icon-color: #2563eb;
+    --mdc-checkbox-selected-checkmark-color: #fff;
+    --mdc-checkbox-unselected-icon-color: #2563eb;
+  }
+  .actor-check.e {
+    --mdc-checkbox-selected-icon-color: #f59e0b;
+    --mdc-checkbox-selected-checkmark-color: #fff;
+    --mdc-checkbox-unselected-icon-color: #f59e0b;
+  }
+  .actor-check.s {
+    --mdc-checkbox-selected-icon-color: #10b981;
+    --mdc-checkbox-selected-checkmark-color: #fff;
+    --mdc-checkbox-unselected-icon-color: #10b981;
+  }
+  .actor-check.c {
+    --mdc-checkbox-selected-icon-color: #9333ea;
+    --mdc-checkbox-selected-checkmark-color: #fff;
+    --mdc-checkbox-unselected-icon-color: #9333ea;
+  }
+}
+
+/* Responsive tweak */
+@media (max-width: 900px) {
+  .page.actor-matrix-page .matrix-wrap { --grid-cols: 220px repeat(1, minmax(100px, 1fr)); }
+}

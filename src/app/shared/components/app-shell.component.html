@@ -1,0 +1,23 @@
+<div class="layout" [class.is-collapsed]="isCollapsed()">
+  <app-sidebar
+    class="side"
+    [class.hidden]="mobileClosed"
+    [collapsed]="isCollapsed()"
+    (collapsedChange)="isCollapsed.set($event)">
+  </app-sidebar>
+
+  <div class="main">
+    <app-navbar [toggleSidebar]="toggle"></app-navbar>
+
+    <section class="content">
+      <div class="container">
+
+        <router-outlet></router-outlet>
+      </div>
+    </section>
+
+    <app-footer></app-footer>
+  </div>
+
+  <div class="backdrop" *ngIf="!mobileClosed" (click)="toggle()"></div>
+</div>

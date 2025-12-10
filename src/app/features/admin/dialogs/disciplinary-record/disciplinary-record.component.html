@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>{{ data.record.record_id ? 'Edit' : 'Input' }} Disciplinary Record</h2>
+<mat-progress-bar *ngIf="saving()" mode="indeterminate"></mat-progress-bar>
+
+<form [formGroup]="form" (ngSubmit)="save('submit')">
+  <div mat-dialog-content>
+    <div class="form-grid">
+      <!-- EMPLOYEE SELECT -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Employee *</mat-label>
+        <mat-select formControlName="employee_id" (selectionChange)="onEmployeeSelect($event.value)">
+
+          <!-- SEARCH INPUT -->
+          <mat-option class="search-option-container">
+            <input
+              matInput
+              class="select-search-input"
+              placeholder="Type to search employee..."
+              [formControl]="userSearchCtrl"
+              (keydown)="$event.stopPropagation()"
+              (click)="$event.stopPropagation(); $event.preventDefault()"
+            >
+          </mat-option>
+
+          <mat-option *ngFor="let user of filteredUsers()" [value]="user.employee_id">
+            {{ user.name }} ({{ user.email }})
+          </mat-option>
+
+          <mat-option *ngIf="!filteredUsers().length" disabled>
+            No employee found
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- APPRAISAL SELECT -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Appraisal (Scoring Period) *</mat-label>
+        <mat-select formControlName="appraisal_id">
+
+          <!-- SEARCH INPUT APPRAISAL -->
+          <mat-option class="search-option-container">
+            <input
+              matInput
+              class="select-search-input"
+              placeholder="Type to search period..."
+              [formControl]="appraisalSearchCtrl"
+              (keydown)="$event.stopPropagation()"
+              (click)="$event.stopPropagation(); $event.preventDefault()"
+            >
+          </mat-option>
+
+          <mat-option *ngFor="let app of filteredAppraisals()" [value]="app.appraisal_id">
+            {{ app.period_label }}
+          </mat-option>
+
+          <mat-option *ngIf="!filteredAppraisals().length" disabled>
+            {{ selectedEmpId() ? 'No appraisal found' : 'Select Employee First' }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Absence Days</mat-label>
+        <input matInput type="number" formControlName="absence_days">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Sick Days</mat-label>
+        <input matInput type="number" formControlName="sick_days">
+      </mat-form-field>
+
+      <div class="checkbox-grid">
+        <mat-checkbox formControlName="warning_1">Warning 1</mat-checkbox>
+        <mat-checkbox formControlName="warning_2">Warning 2</mat-checkbox>
+        <mat-checkbox formControlName="warning_3">Warning 3</mat-checkbox>
+        <mat-checkbox formControlName="blockade" color="warn">Blockade</mat-checkbox>
+      </div>
+    </div>
+  </div>
+
+  <div mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="close()">Cancel</button>
+    <button mat-stroked-button type="button" (click)="save('draft')" [disabled]="saving() || form.invalid">Save Draft</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving() || form.invalid">Submit</button>
+  </div>
+</form>

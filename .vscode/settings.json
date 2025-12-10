@@ -1,0 +1,8 @@
+{
+  "deno.enable": false,
+  "deno.enablePaths": [
+    "supabase/functions/get_appraisal_file_url"
+  ],
+  "deno.lint": true,
+  "deno.unstable": false
+}

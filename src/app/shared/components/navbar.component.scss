@@ -1,0 +1,19 @@
+.navbar{
+  position:sticky; top:0; z-index:20;
+  height: var(--nav-h);
+  background:#ffffff;
+  border-bottom:1px solid #e5e7eb;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px;
+}
+
+.brand{font-weight:600;color:#111827;text-decoration:none}
+.brand-ico{font-size:18px; line-height:1}
+.left{display:flex;gap:10px;align-items:center}
+.right{display:flex;gap:12px;align-items:center}
+.roles{color:#6b7280;font-size:12px}
+.logout{border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.hamburger{display:none;border:none;background:transparent;font-size:20px}
+
+.hamburger:focus-visible,.logout:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media (max-width:1024px){ .hamburger{display:block} }
